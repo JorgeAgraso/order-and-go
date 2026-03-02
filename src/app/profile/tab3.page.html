@@ -1,0 +1,32 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>
+      Perfil
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">Perfil</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-item class="theme-item">
+    <ion-label>{{ isDarkMode ? 'Modo oscuro' : 'Modo claro' }}</ion-label>
+    <ion-toggle
+      class="theme-toggle"
+      slot="end"
+      [checked]="isDarkMode"
+      (ionChange)="onModeToggle($event.detail.checked)"
+    ></ion-toggle>
+  </ion-item>
+
+</ion-content>
+
+<ion-footer class="profile-footer">
+  <ion-toolbar>
+    <ion-button expand="block" color="danger" (click)="logout()">Cerrar sesión</ion-button>
+  </ion-toolbar>
+</ion-footer>

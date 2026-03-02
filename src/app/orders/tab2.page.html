@@ -1,0 +1,38 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>
+      Pedidos
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">Pedidos</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-card *ngFor="let order of confirmedOrders()" (click)="openOrderDetails(order)">
+    <ion-card-header class="order-card-header">
+      <div class="order-name-row">
+        <ion-text class="order-line">Pedido {{ order.orderNumber }}</ion-text>
+        <ion-text class="order-line">{{ order.orderTime }}</ion-text>
+      </div>
+    </ion-card-header>
+    <ion-card-content class="order-status-content">
+      <ion-text class="order-total-line">{{ getOrderTotalLabel(order.total) }}</ion-text>
+      <ion-text
+        class="order-status-badge"
+        [class.order-status-done]="order.status === 'hecho'"
+      >
+        {{ order.status }}
+      </ion-text>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-text *ngIf="confirmedOrders().length === 0" class="empty-orders-text">
+    No hay pedidos realizados
+  </ion-text>
+
+</ion-content>

@@ -1,0 +1,48 @@
+.empty-orders-text {
+	display: block;
+	padding: 16px;
+}
+
+.order-card-header {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.order-name-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 8px;
+}
+
+.order-line {
+	display: block;
+	font-size: 1rem;
+}
+
+.order-status-content {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-end;
+	padding-top: 0;
+}
+
+.order-total-line {
+	display: block;
+	font-size: 1rem;
+}
+
+.order-status-badge {
+	display: inline-block;
+	padding: 4px 10px;
+	border-radius: 12px;
+	background: #ffd54f;
+	font-size: 0.85rem;
+	font-weight: 600;
+	text-transform: capitalize;
+}
+
+.order-status-done {
+	background: #66bb6a;
+}
