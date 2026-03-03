@@ -1,7 +1,10 @@
 package com.cifpvillaaguimes.orderandgo.controller;
 
 import com.cifpvillaaguimes.orderandgo.dto.CambiarEstadoPedidoDTO;
+import com.cifpvillaaguimes.orderandgo.dto.DashboardDTO;
+import com.cifpvillaaguimes.orderandgo.dto.EstadisticasDTO;
 import com.cifpvillaaguimes.orderandgo.dto.PedidoDTO;
+import com.cifpvillaaguimes.orderandgo.dto.ProductoDTO;
 import com.cifpvillaaguimes.orderandgo.service.CafeteriaService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;

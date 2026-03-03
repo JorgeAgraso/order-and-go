@@ -1,7 +1,10 @@
 package com.cifpvillaaguimes.orderandgo.controller;
 
+import com.cifpvillaaguimes.orderandgo.dto.CategoriaDTO;
 import com.cifpvillaaguimes.orderandgo.model.Categoria;
 import com.cifpvillaaguimes.orderandgo.repository.CategoriaRepository;
+import com.cifpvillaaguimes.orderandgo.service.CategoriaService;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,7 +18,8 @@ public class CategoriaController {
 
     @Autowired
     private CategoriaRepository categoriaRepository;
-
+    @Autowired
+    private CategoriaService categoriaService;
     @GetMapping
     public ResponseEntity<List<Categoria>> getAllCategorias() {
         List<Categoria> categorias = categoriaRepository.findAll();
