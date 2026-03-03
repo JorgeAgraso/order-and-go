@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { OrderTotalService } from '../services/order-total.service';
+import { MenuProduct } from '../products/models/menu-product.model';
 import {
   IonHeader,
   IonToolbar,
@@ -17,14 +18,6 @@ import {
   IonButton,
   IonFooter,
 } from '@ionic/angular/standalone';
-
-interface ProductDetails {
-  name: string;
-  price: string;
-  image: string;
-  description: string;
-  amount: number;
-}
 
 @Component({
   selector: 'app-details',
@@ -48,7 +41,8 @@ interface ProductDetails {
   ],
 })
 export class DetailsPage {
-  product: ProductDetails = {
+  product: MenuProduct = {
+    id: 0,
     name: '',
     price: '',
     image: 'https://placehold.co/600x400?text=Producto',
@@ -60,7 +54,7 @@ export class DetailsPage {
     private router: Router,
     private orderTotalService: OrderTotalService
   ) {
-    const productFromState = history.state.product as ProductDetails | undefined;
+    const productFromState = history.state.product as MenuProduct | undefined;
 
     if (productFromState) {
       this.product = productFromState;

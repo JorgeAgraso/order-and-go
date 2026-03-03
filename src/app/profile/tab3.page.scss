@@ -1,3 +1,25 @@
+.profile-name-item {
+	--border-width: 0;
+	--inner-border-width: 0;
+	--min-height: 48px;
+	--background: transparent;
+	--background-activated: transparent;
+	--background-focused: transparent;
+	--background-hover: transparent;
+	--ripple-color: transparent;
+	--highlight-height: 0;
+}
+
+.profile-name-item::part(native) {
+	background: transparent;
+	transition: none;
+}
+
+.profile-name-label {
+	font-size: 1.25rem;
+	font-weight: 600;
+}
+
 .theme-item {
 	--border-width: 0;
 	--inner-border-width: 0;

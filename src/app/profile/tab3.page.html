@@ -13,6 +13,10 @@
     </ion-toolbar>
   </ion-header>
 
+  <ion-item class="profile-name-item" lines="none">
+    <ion-label class="profile-name-label">{{ userFullName() }}</ion-label>
+  </ion-item>
+
   <ion-item class="theme-item">
     <ion-label>{{ isDarkMode ? 'Modo oscuro' : 'Modo claro' }}</ion-label>
     <ion-toggle

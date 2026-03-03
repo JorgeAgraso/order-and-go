@@ -29,7 +29,21 @@
         </ion-text>
 
         <ion-button expand="block" type="submit">Entrar</ion-button>
+
+        <ion-button expand="block" fill="clear" routerLink="/register">
+          ¿No tienes cuenta? Regístrate
+        </ion-button>
       </form>
     </ion-card-content>
   </ion-card>
+
+  <ion-button
+    expand="block"
+    fill="outline"
+    class="login-card"
+    [disabled]="isSubmitting"
+    (click)="submitDevLogin()"
+  >
+    Dev Login
+  </ion-button>
 </ion-content>

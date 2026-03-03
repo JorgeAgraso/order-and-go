@@ -31,6 +31,7 @@ import { AuthService } from '../services/auth.service';
 })
 export class Tab3Page {
   isDarkMode = false;
+  userFullName = this.authService.userFullName;
 
   constructor(
     private router: Router,
@@ -48,8 +49,8 @@ export class Tab3Page {
     document.documentElement.classList.toggle('ion-palette-dark', isDarkMode);
   }
 
-  logout() {
-    this.authService.logout();
+  async logout() {
+    await this.authService.logout();
     this.router.navigate(['/login'], { replaceUrl: true });
   }
 }
