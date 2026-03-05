@@ -1,4 +1,5 @@
 import { Injectable, computed, signal } from '@angular/core';
+import { OrderService } from './order.service';
 
 export interface OrderedProduct {
   name: string;
@@ -49,6 +50,8 @@ export class OrderTotalService {
     return Math.floor(Math.random() * 5001) + 5000;
   }
 
+  constructor(private orderService: OrderService) {}
+
   confirmCurrentOrder(orderTime: string) {
     const currentTotal = this.total();
 
@@ -80,6 +83,16 @@ export class OrderTotalService {
         )
       );
     }, completionDelayMs);
+
+    // Persist order to Supabase asynchronously; do not block UI.
+    this.orderService
+      .createOrder(orderTime, this.orders())
+      .then((pedidoId) => {
+        console.log('[OrderTotalService] pedido guardado en Supabase id=', pedidoId);
+      })
+      .catch((err) => {
+        console.error('[OrderTotalService] error guardando pedido en Supabase:', err);
+      });
 
     this.orders.set([]);
   }
