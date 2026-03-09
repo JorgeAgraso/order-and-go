@@ -1,0 +1,89 @@
+ion-row {
+	align-items: stretch;
+}
+
+ion-col {
+	display: flex;
+}
+
+ion-content {
+	--padding-bottom: 260px;
+}
+
+.product-card {
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+}
+
+.product-image {
+	width: 100%;
+	height: 120px;
+	object-fit: cover;
+}
+
+.product-card-header {
+	min-height: 78px;
+}
+
+.product-title {
+	font-size: 0.95rem;
+	line-height: 1.2;
+}
+
+.add-product-content {
+	display: flex;
+	justify-content: center;
+	margin-top: auto;
+}
+
+.add-product-button {
+	margin: 0;
+	width: 96px;
+	height: 36px;
+	min-height: 36px;
+	--padding-start: 12px;
+	--padding-end: 12px;
+	font-size: 1rem;
+}
+
+.orders-popup ion-toolbar {
+	position: relative;
+	padding: 8px;
+}
+
+.orders-total-label {
+	display: block;
+	font-size: 1rem;
+	font-weight: 600;
+	padding: 4px 28px 4px 0;
+}
+
+.orders-time-select {
+	padding-right: 28px;
+}
+
+.orders-popup-button {
+	margin-top: 8px;
+}
+
+.orders-list {
+	max-height: 140px;
+	overflow-y: auto;
+	margin-top: 6px;
+}
+
+.orders-popup-close-button {
+	position: absolute;
+	top: 2px;
+	right: 2px;
+	margin: 0;
+	width: 28px;
+	height: 28px;
+	min-height: 28px;
+	--padding-start: 0;
+	--padding-end: 0;
+	font-size: 1rem;
+}
