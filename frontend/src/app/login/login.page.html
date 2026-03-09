@@ -1,0 +1,49 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Iniciar sesión</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">Iniciar sesión</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-card class="login-card">
+    <ion-card-content>
+      <form [formGroup]="loginForm" (ngSubmit)="submitLogin()">
+        <ion-item>
+          <ion-label position="stacked">Email</ion-label>
+          <ion-input type="email" formControlName="email"></ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Contraseña</ion-label>
+          <ion-input type="password" formControlName="password"></ion-input>
+        </ion-item>
+
+        <ion-text color="danger" *ngIf="loginError">
+          <p>{{ loginError }}</p>
+        </ion-text>
+
+        <ion-button expand="block" type="submit">Entrar</ion-button>
+
+        <ion-button expand="block" fill="clear" routerLink="/register">
+          ¿No tienes cuenta? Regístrate
+        </ion-button>
+      </form>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-button
+    expand="block"
+    fill="outline"
+    class="login-card"
+    [disabled]="isSubmitting"
+    (click)="submitDevLogin()"
+  >
+    Dev Login
+  </ion-button>
+</ion-content>

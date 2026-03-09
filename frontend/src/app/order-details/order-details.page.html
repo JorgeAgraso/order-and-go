@@ -1,0 +1,38 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/orders"></ion-back-button>
+    </ion-buttons>
+    <ion-title class="order-header-title" *ngIf="order">Pedido {{ order.orderNumber }}</ion-title>
+    <ion-title class="order-header-title" *ngIf="!order">Detalle del pedido</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-list *ngIf="order">
+    <ion-item *ngFor="let product of order.products">
+      <ion-label>{{ product.name }} - {{ getProductAmountLabel(product.amount) }}</ion-label>
+    </ion-item>
+  </ion-list>
+
+  <ion-text *ngIf="!order" class="empty-order-text">
+    No se encontró el pedido
+  </ion-text>
+</ion-content>
+
+<ion-footer *ngIf="order">
+  <ion-toolbar>
+    <div class="order-footer-row">
+      <ion-text class="order-footer-time">{{ order.orderTime }}</ion-text>
+      <ion-text
+        class="order-status-badge"
+        [class.order-status-done]="order.status === 'hecho'"
+      >
+        {{ order.status }}
+      </ion-text>
+    </div>
+    <ion-text>
+      <h2>Total del pedido: {{ getOrderTotalLabel() }}</h2>
+    </ion-text>
+  </ion-toolbar>
+</ion-footer>

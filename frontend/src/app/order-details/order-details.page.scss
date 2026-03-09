@@ -1,0 +1,36 @@
+.empty-order-text {
+  display: block;
+  padding: 16px;
+}
+
+.order-header-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.order-footer-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.order-footer-time {
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.order-status-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: #ffd54f;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.order-status-done {
+  background: #66bb6a;
+}
