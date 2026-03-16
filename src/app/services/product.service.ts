@@ -13,6 +13,28 @@ import { Product } from '../products/models/product.model';
 export class ProductService {
   constructor(private supabaseService: SupabaseService) {}
 
+  async getCategories(options?: { onlyActive?: boolean }): Promise<Array<{ id: number; nombre: string }>> {
+    let query = this.supabaseService
+      .getClient()
+      .from('categorias')
+      .select('id,nombre')
+      .order('nombre', { ascending: true });
+
+    if (options?.onlyActive) {
+      query = query.eq('activo', true);
+    }
+
+    const { data, error } = await query;
+    if (error) {
+      throw new Error(`Error al obtener categorías: ${error.message}`);
+    }
+
+    return (data ?? []).map((row) => ({
+      id: Number((row as any).id),
+      nombre: String((row as any).nombre ?? ''),
+    }));
+  }
+
   async getProducts(options?: { onlyAvailable?: boolean }): Promise<Product[]> {
     let query = this.supabaseService
       .getClient()

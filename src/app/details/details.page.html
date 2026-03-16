@@ -3,7 +3,7 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/tabs/menu"></ion-back-button>
     </ion-buttons>
-    <ion-title></ion-title>
+    <ion-title>Detalle del producto</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -22,10 +22,14 @@
       </ion-text>
     </ion-card-content>
   </ion-card>
+
 </ion-content>
 
 <ion-footer>
   <ion-toolbar>
-    <ion-button expand="block" (click)="orderProduct()">Pedir</ion-button>
+    <ion-button *ngIf="roleKnown && !isEmpleado" expand="block" (click)="orderProduct()" onKeyUp="">Pedir</ion-button>
+    <ion-button *ngIf="roleKnown && isEmpleado" expand="block" color="primary" (click)="editProduct()" onKeyUp="">
+      Editar
+    </ion-button>
   </ion-toolbar>
 </ion-footer>

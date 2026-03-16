@@ -3,6 +3,12 @@
     <ion-title>
       Menú
     </ion-title>
+
+    <ion-buttons slot="end" *ngIf="canSeeEmployeeAddButton()">
+      <ion-button type="button" aria-label="Añadir producto" (click)="goToNewProduct()" onKeyUp="">
+        <ion-icon slot="icon-only" name="add" aria-hidden="true"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
@@ -15,21 +21,36 @@
 
   <ion-grid>
     <ion-row>
-      <ion-col size="6" *ngFor="let product of products">
-        <ion-card class="product-card" (click)="openDetails(product)">
+      <ion-col size="6" *ngFor="let product of products; trackBy: trackByProductId">
+        <ion-card class="product-card" (click)="openDetails(product)" onKeyUp="">
           <ion-img class="product-image" [src]="product.image" [alt]="product.name"></ion-img>
           <ion-card-header class="product-card-header">
             <ion-card-title class="product-title">{{ product.name }}</ion-card-title>
             <ion-card-subtitle>{{ product.price }}</ion-card-subtitle>
           </ion-card-header>
           <ion-card-content class="add-product-content">
-            <ion-button
-              class="add-product-button"
-              aria-label="Añadir producto"
-              (click)="orderProductFromMenu($event, product)"
-            >
-              Pedir
-            </ion-button>
+            <ng-container *ngIf="employeeAccessKnown()">
+              <ion-button
+                *ngIf="!canSeeEmployeeAddButton(); else employeeEditButton"
+                class="add-product-button"
+                aria-label="Pedir producto"
+                (click)="orderProductFromMenu($event, product)"
+                onKeyUp=""
+              >
+                Pedir
+              </ion-button>
+
+              <ng-template #employeeEditButton>
+                <ion-button
+                  class="add-product-button"
+                  aria-label="Editar producto"
+                  (click)="editProductFromMenu($event, product)"
+                  onKeyUp=""
+                >
+                  Editar
+                </ion-button>
+              </ng-template>
+            </ng-container>
           </ion-card-content>
         </ion-card>
       </ion-col>
@@ -45,6 +66,7 @@
       class="orders-popup-close-button"
       aria-label="Cerrar popup"
       (click)="closeOrdersPopup()"
+      onKeyUp=""
     >
       <ion-icon slot="icon-only" name="close" aria-hidden="true"></ion-icon>
     </ion-button>
@@ -56,10 +78,10 @@
     <ion-list class="orders-list">
       <ion-item *ngFor="let order of orderedProducts(); let index = index">
         <ion-label>{{ order.name }} - {{ getOrderAmountLabel(order.amount) }}</ion-label>
-        <ion-button slot="end" size="small" (click)="removeOrder(index)">Quitar</ion-button>
+        <ion-button slot="end" size="small" (click)="removeOrder(index)" onKeyUp="">Quitar</ion-button>
       </ion-item>
     </ion-list>
-    <ion-button expand="block" class="orders-popup-button" (click)="goToOrders()">
+    <ion-button expand="block" class="orders-popup-button" (click)="goToOrders()" onKeyUp="">
       Realizar pedido
     </ion-button>
   </ion-toolbar>

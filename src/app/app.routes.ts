@@ -27,6 +27,20 @@ export const routes: Routes = [
       import('./order-details/order-details.page').then((m) => m.OrderDetailsPage),
   },
   {
+    path: 'products/new',
+    loadComponent: () =>
+      import('./products/new-product/new-product.page').then(
+        (m) => m.NewProductPage
+      ),
+  },
+  {
+    path: 'products/:id/edit',
+    loadComponent: () =>
+      import('./products/edit-product/edit-product.page').then(
+        (m) => m.EditProductPage
+      ),
+  },
+  {
     path: '',
     loadChildren: () => import('./tabs/tabs.routes').then((m) => m.routes),
   },
