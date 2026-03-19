@@ -20,7 +20,8 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-            .csrf(csrf -> csrf.disable())
+            .cors(cors -> cors.disable()) // Desactivamos CORS para pruebas locales
+            .csrf(csrf -> csrf.disable()) // Ya lo tenías desactivado
             .authorizeHttpRequests(auth -> auth
                 .anyRequest().permitAll()
             );

@@ -13,7 +13,6 @@ import org.springframework.http.HttpStatus;
 
 @RestController
 @RequestMapping("/auth")
-@CrossOrigin(origins = "*")
 public class AuthController {
 
     @Autowired

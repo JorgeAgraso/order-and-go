@@ -25,19 +25,21 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
     
     List<Pedido> findByUsuarioAndEstado(Usuario usuario, EstadoPedido estado);
     
-    @Query("SELECT p FROM Pedido p WHERE DATE(p.fechaPedido) = :fecha")
+    // Cambiamos DATE() por cast(p.fechaPedido as localdate) que es estándar de Hibernate
+    @Query("SELECT p FROM Pedido p WHERE cast(p.fechaPedido as localdate) = :fecha")
     List<Pedido> findByFecha(@Param("fecha") LocalDate fecha);
     
-    @Query("SELECT p FROM Pedido p WHERE DATE(p.fechaPedido) = CURRENT_DATE")
+    @Query("SELECT p FROM Pedido p WHERE cast(p.fechaPedido as localdate) = CURRENT_DATE")
     List<Pedido> findPedidosDeHoy();
     
-    @Query("SELECT p FROM Pedido p WHERE DATE(p.fechaPedido) = CURRENT_DATE " +
-           "AND (p.estado = 'PENDIENTE' OR p.estado = 'EN_PREPARACION') " +
+    @Query("SELECT p FROM Pedido p WHERE cast(p.fechaPedido as localdate) = CURRENT_DATE " +
+           "AND (p.estado = com.cifpvillaaguimes.orderandgo.model.Pedido.EstadoPedido.PENDIENTE " +
+           "OR p.estado = com.cifpvillaaguimes.orderandgo.model.Pedido.EstadoPedido.EN_PREPARACION) " +
            "ORDER BY p.horaRecogida ASC")
     List<Pedido> findPedidosPendientesDeHoy();
     
-    @Query("SELECT p FROM Pedido p WHERE DATE(p.fechaPedido) = CURRENT_DATE " +
-           "AND p.estado = 'LISTO' " +
+    @Query("SELECT p FROM Pedido p WHERE cast(p.fechaPedido as localdate) = CURRENT_DATE " +
+           "AND p.estado = com.cifpvillaaguimes.orderandgo.model.Pedido.EstadoPedido.LISTO " +
            "ORDER BY p.horaRecogida ASC")
     List<Pedido> findPedidosListosDeHoy();
     
@@ -51,11 +53,12 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
     
     long countByUsuario(Usuario usuario);
     
-    @Query("SELECT COUNT(p) FROM Pedido p WHERE DATE(p.fechaPedido) = CURRENT_DATE AND p.estado = :estado")
+    @Query("SELECT COUNT(p) FROM Pedido p WHERE cast(p.fechaPedido as localdate) = CURRENT_DATE AND p.estado = :estado")
     long countPedidosDeHoyPorEstado(@Param("estado") EstadoPedido estado);
     
+    // Simplificamos la query del mes usando YEAR y MONTH de Hibernate
     @Query("SELECT COUNT(p) FROM Pedido p WHERE " +
-           "YEAR(p.fechaPedido) = YEAR(CURRENT_DATE) AND " +
-           "MONTH(p.fechaPedido) = MONTH(CURRENT_DATE)")
+           "year(p.fechaPedido) = year(current_date) AND " +
+           "month(p.fechaPedido) = month(current_date)")
     long countPedidosDelMes();
 }

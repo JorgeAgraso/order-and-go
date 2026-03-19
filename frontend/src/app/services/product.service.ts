@@ -1,110 +1,58 @@
 import { Injectable } from '@angular/core';
-import { SupabaseService } from './supabase.service';
-import { ProductRowDto } from '../products/dtos/product-row.dto';
-import {
-  CreateProductDto,
-  UpdateProductDto,
-} from '../products/dtos/product-write.dto';
+import { ApiService } from './api.service';
+import { firstValueFrom } from 'rxjs';
 import { Product } from '../products/models/product.model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ProductService {
-  constructor(private supabaseService: SupabaseService) {}
+  constructor(private apiService: ApiService) {}
 
   async getProducts(options?: { onlyAvailable?: boolean }): Promise<Product[]> {
-    let query = this.supabaseService
-      .getClient()
-      .from('productos')
-      .select('*')
-      .order('id', { ascending: true });
-
-    if (options?.onlyAvailable) {
-      query = query.eq('disponible', true);
+    try {
+      const data = await firstValueFrom(this.apiService.getProductos());
+      
+      return (data || []).map((product: any) => this.mapToProduct(product));
+    } catch (error) {
+      console.error('Error al obtener productos:', error);
+      throw new Error('Error al obtener productos');
     }
-
-    const { data, error } = await query;
-
-    if (error) {
-      throw new Error(`Error al obtener productos: ${error.message}`);
-    }
-
-    return (data ?? []).map((product) => this.mapRowToProduct(product));
   }
 
   async getProductById(productId: number): Promise<Product | null> {
-    const { data, error } = await this.supabaseService
-      .getClient()
-      .from('productos')
-      .select('*')
-      .eq('id', productId)
-      .maybeSingle();
-
-    if (error) {
-      throw new Error(`Error al obtener producto ${productId}: ${error.message}`);
-    }
-
-    return data ? this.mapRowToProduct(data) : null;
-  }
-
-  async createProduct(payload: CreateProductDto): Promise<Product> {
-    const { data, error } = await this.supabaseService
-      .getClient()
-      .from('productos')
-      .insert(payload)
-      .select('*')
-      .single();
-
-    if (error) {
-      throw new Error(`Error al crear producto: ${error.message}`);
-    }
-
-    return this.mapRowToProduct(data);
-  }
-
-  async updateProduct(
-    productId: number,
-    payload: UpdateProductDto
-  ): Promise<Product> {
-    const { data, error } = await this.supabaseService
-      .getClient()
-      .from('productos')
-      .update(payload)
-      .eq('id', productId)
-      .select('*')
-      .single();
-
-    if (error) {
-      throw new Error(`Error al actualizar producto ${productId}: ${error.message}`);
-    }
-
-    return this.mapRowToProduct(data);
-  }
-
-  async deleteProduct(productId: number): Promise<void> {
-    const { error } = await this.supabaseService
-      .getClient()
-      .from('productos')
-      .delete()
-      .eq('id', productId);
-
-    if (error) {
-      throw new Error(`Error al eliminar producto ${productId}: ${error.message}`);
+    try {
+      const data = await firstValueFrom(this.apiService.getProductoById(productId));
+      
+      return data ? this.mapToProduct(data) : null;
+    } catch (error) {
+      console.error(`Error al obtener producto ${productId}:`, error);
+      return null;
     }
   }
 
-  private mapRowToProduct(row: ProductRowDto): Product {
+  async searchProducts(nombre: string): Promise<Product[]> {
+    try {
+      const data = await firstValueFrom(this.apiService.buscarProductos(nombre));
+      
+      return (data || []).map((product: any) => this.mapToProduct(product));
+    } catch (error) {
+      console.error('Error al buscar productos:', error);
+      return [];
+    }
+  }
+
+  private mapToProduct(dto: any): Product {
     return {
-      id: row.id,
-      name: row.nombre,
-      description: row.descripcion ?? '',
-      price: Number(row.precio),
-      categoryId: row.categoria_id,
-      stock: row.stock_actual,
-      available: row.disponible,
-      imageUrl: row.imagen_url ?? 'https://placehold.co/600x400?text=Producto',
-      createdAt: row.fecha_creacion,
+      id: dto.id,
+      name: dto.nombre,
+      description: dto.descripcion || '',
+      price: Number(dto.precio),
+      categoryId: dto.categoria?.id || null,
+      stock: dto.stockActual,
+      available: dto.disponible,
+      imageUrl: dto.imagenUrl || 'https://placehold.co/600x400?text=Producto',
+      createdAt: dto.fechaCreacion,
     };
   }
 }

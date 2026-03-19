@@ -27,6 +27,6 @@ public interface DetallePedidoRepository extends JpaRepository<DetallePedido, Lo
     @Query("SELECT COALESCE(SUM(dp.cantidad), 0) FROM DetallePedido dp WHERE dp.producto = :producto")
     Long countCantidadVendidaDeProducto(@Param("producto") Producto producto);
     
-    @Query("SELECT dp FROM DetallePedido dp WHERE DATE(dp.pedido.fechaPedido) = CURRENT_DATE")
-    List<DetallePedido> findDetallesDeHoy();
+    @Query("SELECT dp FROM DetallePedido dp WHERE cast(dp.pedido.fechaPedido as localdate) = CURRENT_DATE")
+List<DetallePedido> findDetallesDeHoy();
 }

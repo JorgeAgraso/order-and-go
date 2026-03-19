@@ -1,5 +1,6 @@
 import { Injectable, signal } from '@angular/core';
-import { SupabaseService } from './supabase.service';
+import { ApiService } from './api.service';
+import { firstValueFrom } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -7,57 +8,108 @@ import { SupabaseService } from './supabase.service';
 export class AuthService {
   isAuthenticated = signal(false);
   userFullName = signal('');
+  userEmail = signal('');
+  userRol = signal('');
 
-  constructor(private supabaseService: SupabaseService) {}
+  constructor(private apiService: ApiService) {
+    this.checkAuth();
+  }
 
-  async login(email: string, password: string) {
+  private checkAuth() {
+    const userId = this.apiService.getUserId();
+    if (userId) {
+      this.isAuthenticated.set(true);
+      const storedName = localStorage.getItem('userName');
+      const storedEmail = localStorage.getItem('userEmail');
+      const storedRol = localStorage.getItem('userRol');
+      
+      if (storedName) this.userFullName.set(storedName);
+      if (storedEmail) this.userEmail.set(storedEmail);
+      if (storedRol) this.userRol.set(storedRol);
+    }
+  }
+
+  async login(email: string, password: string): Promise<boolean> {
     try {
-      const response = await this.supabaseService
-        .getClient()
-        .auth.signInWithPassword({
-          email: email.trim(),
-          password,
-        });
+      const response = await firstValueFrom(
+        this.apiService.login(email.trim(), password)
+      );
 
-      if (response.error) {
-        console.error('Error en login con Supabase:', response.error);
-        this.isAuthenticated.set(false);
-        this.userFullName.set('');
-        return false;
+      if (response && response.usuario) {
+        const usuario = response.usuario;
+        
+        // Guardar datos del usuario
+        this.apiService.setUserId(usuario.id);
+        this.userFullName.set(usuario.nombreCompleto || `${usuario.nombre} ${usuario.apellidos}`);
+        this.userEmail.set(usuario.email);
+        this.userRol.set(usuario.rol);
+        this.isAuthenticated.set(true);
+
+        // Guardar en localStorage
+        localStorage.setItem('userName', this.userFullName());
+        localStorage.setItem('userEmail', usuario.email);
+        localStorage.setItem('userRol', usuario.rol);
+        localStorage.setItem('token', response.token);
+
+        return true;
       }
 
-      const metadata = response.data.user?.user_metadata;
-      const nombre =
-        typeof metadata?.['nombre'] === 'string' ? metadata['nombre'].trim() : '';
-      const apellidos =
-        typeof metadata?.['apellidos'] === 'string'
-          ? metadata['apellidos'].trim()
-          : '';
-      const fullName = `${nombre} ${apellidos}`.trim();
-
-      this.userFullName.set(fullName || response.data.user?.email || 'Usuario');
-      this.isAuthenticated.set(true);
-      return true;
+      return false;
     } catch (error) {
-      console.error('Error inesperado en login:', error);
+      console.error('Error en login:', error);
       this.isAuthenticated.set(false);
       this.userFullName.set('');
+      this.userEmail.set('');
+      this.userRol.set('');
       return false;
     }
   }
 
-  async logout() {
+  async register(data: {
+    nombre: string;
+    apellidos: string;
+    email: string;
+    password: string;
+    telefono?: string;
+  }): Promise<boolean> {
     try {
-      const { error } = await this.supabaseService.getClient().auth.signOut();
+      const response = await firstValueFrom(
+        this.apiService.register({
+          ...data,
+          rol: 'ALUMNO'
+        })
+      );
 
-      if (error) {
-        console.error('Error al cerrar sesión en Supabase:', error);
+      if (response) {
+        // Después del registro exitoso, hacer login automático
+        return await this.login(data.email, data.password);
       }
-    } catch (error) {
-      console.error('Error inesperado en logout:', error);
-    }
 
+      return false;
+    } catch (error) {
+      console.error('Error en registro:', error);
+      return false;
+    }
+  }
+
+  logout() {
     this.isAuthenticated.set(false);
     this.userFullName.set('');
+    this.userEmail.set('');
+    this.userRol.set('');
+    this.apiService.clearUserId();
+    
+    localStorage.removeItem('userName');
+    localStorage.removeItem('userEmail');
+    localStorage.removeItem('userRol');
+    localStorage.removeItem('token');
+  }
+
+  isLoggedIn(): boolean {
+    return this.isAuthenticated();
+  }
+
+  isCafeteria(): boolean {
+    return this.userRol() === 'CAFETERIA';
   }
 }
