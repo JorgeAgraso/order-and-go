@@ -2,6 +2,7 @@ import { Injectable, computed, signal } from '@angular/core';
 import { OrderService } from './order.service';
 
 export interface OrderedProduct {
+  productId: number;
   name: string;
   amount: number;
 }
@@ -46,10 +47,6 @@ export class OrderTotalService {
     return Math.floor(100 + Math.random() * 900);
   }
 
-  private getRandomCompletionDelayMs() {
-    return Math.floor(Math.random() * 5001) + 5000;
-  }
-
   constructor(private orderService: OrderService) {}
 
   confirmCurrentOrder(orderTime: string) {
@@ -72,26 +69,14 @@ export class OrderTotalService {
       },
     ]);
 
-    const completionDelayMs = this.getRandomCompletionDelayMs();
-
-    setTimeout(() => {
-      this.confirmedOrders.update((currentOrders) =>
-        currentOrders.map((order) =>
-          order.orderNumber === orderNumber
-            ? { ...order, status: 'hecho' }
-            : order
-        )
-      );
-    }, completionDelayMs);
-
-    // Persist order to Supabase asynchronously; do not block UI.
+    // Guardar pedido en el backend
     this.orderService
       .createOrder(orderTime, this.orders())
       .then((pedidoId) => {
-        console.log('[OrderTotalService] pedido guardado en Supabase id=', pedidoId);
+        console.log('[OrderTotalService] pedido guardado id=', pedidoId);
       })
       .catch((err) => {
-        console.error('[OrderTotalService] error guardando pedido en Supabase:', err);
+        console.error('[OrderTotalService] error guardando pedido:', err);
       });
 
     this.orders.set([]);

@@ -1,0 +1,33 @@
+.page-title {
+  font-weight: 700;
+}
+
+.page-grid {
+  padding: 12px;
+}
+
+.section-card {
+  margin: 0;
+}
+
+.field-row {
+  margin-bottom: 14px;
+}
+
+.field-item {
+  --padding-start: 0;
+  --inner-padding-end: 0;
+  --min-height: 64px;
+  --background: transparent;
+  --border-color: transparent;
+}
+
+.actions {
+  padding: 12px;
+  display: grid;
+  gap: 10px;
+}
+
+ion-button[disabled] {
+  opacity: 0.65;
+}

@@ -26,6 +26,7 @@
 
 <ion-footer>
   <ion-toolbar>
-    <ion-button expand="block" (click)="orderProduct()">Pedir</ion-button>
+    <ion-button *ngIf="!isCafeteria()" expand="block" (click)="orderProduct()">Pedir</ion-button>
+    <ion-button *ngIf="isCafeteria()" expand="block" color="primary" (click)="editProduct()">Editar</ion-button>
   </ion-toolbar>
 </ion-footer>

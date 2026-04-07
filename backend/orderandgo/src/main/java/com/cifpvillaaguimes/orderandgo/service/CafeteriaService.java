@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -28,7 +29,9 @@ public class CafeteriaService {
     private ProductoService productoService;
 
     public List<PedidoDTO> getPedidosPendientes() {
-        return pedidoRepository.findPedidosPendientesDeHoy().stream()
+        return pedidoRepository.findByEstadoInOrderByFechaPedidoDesc(
+            Arrays.asList(Pedido.EstadoPedido.PENDIENTE, Pedido.EstadoPedido.EN_PREPARACION, Pedido.EstadoPedido.LISTO)
+            ).stream()
             .map(pedido -> pedidoService.convertToDTO(pedido))
             .collect(Collectors.toList());
     }

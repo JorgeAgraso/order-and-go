@@ -15,7 +15,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/cafeteria")
-@CrossOrigin(origins = "*")
 public class CafeteriaController {
 
     @Autowired

@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 
 @Repository
@@ -20,6 +21,8 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
     List<Pedido> findByUsuarioOrderByFechaPedidoDesc(Usuario usuario);
     
     List<Pedido> findByEstado(EstadoPedido estado);
+
+       List<Pedido> findByEstadoInOrderByFechaPedidoDesc(Collection<EstadoPedido> estados);
     
     List<Pedido> findByEstadoOrderByHoraRecogidaAsc(EstadoPedido estado);
     

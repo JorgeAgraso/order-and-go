@@ -1,12 +1,107 @@
 .empty-orders-text {
 	display: block;
-	padding: 16px;
+	text-align: center;
+	padding: 32px 16px;
+	color: var(--ion-color-medium);
 }
 
-.order-card-header {
+.status-filters {
+	display: flex;
+	justify-content: center;
+	gap: 24px;
+	padding: 16px 16px 8px;
+}
+
+.status-circle {
 	display: flex;
 	flex-direction: column;
+	align-items: center;
 	gap: 6px;
+	cursor: pointer;
+	opacity: 0.5;
+	transition: opacity 200ms ease, transform 200ms ease;
+	background: none;
+	border: none;
+	padding: 0;
+	outline: none;
+}
+
+.status-circle.active {
+	opacity: 1;
+	transform: scale(1.1);
+}
+
+.circle {
+	width: 56px;
+	height: 56px;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.circle-count {
+	font-size: 1.2rem;
+	font-weight: 700;
+	color: #fff;
+}
+
+.circle-pending {
+	background: var(--ion-color-warning);
+}
+
+.circle-preparing {
+	background: var(--ion-color-primary);
+}
+
+.circle-ready {
+	background: var(--ion-color-success);
+}
+
+.circle-label {
+	font-size: 0.75rem;
+	font-weight: 600;
+	color: var(--ion-color-medium-shade);
+}
+
+ion-item-sliding {
+	margin: 8px 0;
+	border-radius: 12px;
+	overflow: hidden;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.10);
+}
+
+.cafeteria-orders-list {
+	padding: 0 16px;
+}
+
+ion-item-sliding ion-item {
+	--background: var(--ion-card-background, #fff);
+	--padding-start: 16px;
+	--inner-padding-end: 16px;
+	--min-height: 72px;
+}
+
+ion-item-sliding ion-item.swipe-hint-pendiente {
+	--border-style: solid;
+	--border-width: 0;
+	border-left: 3px solid var(--ion-color-primary);
+	border-right: 3px solid var(--ion-color-danger);
+}
+
+ion-item-sliding ion-item.swipe-hint-preparacion {
+	--border-style: solid;
+	--border-width: 0;
+	border-left: 3px solid var(--ion-color-success);
+	border-right: 3px solid var(--ion-color-danger);
+}
+
+ion-item-sliding ion-item.swipe-hint-listo {
+	--border-style: solid;
+	--border-width: 0;
+	border-left: 3px solid var(--ion-color-success);
+	border-right: none;
 }
 
 .order-name-row {
@@ -14,11 +109,47 @@
 	justify-content: space-between;
 	align-items: center;
 	gap: 8px;
+	margin-bottom: 4px;
+}
+
+.order-name-row ion-badge {
+	min-width: 100px;
+	text-align: center;
+	color: #fff;
 }
 
 .order-line {
-	display: block;
 	font-size: 1rem;
+	font-weight: 600;
+}
+
+.order-user-line {
+	margin-top: 2px;
+	font-size: 0.9rem;
+	color: var(--ion-color-medium);
+}
+
+.order-meta-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-top: 6px;
+}
+
+.order-total-line {
+	font-size: 0.95rem;
+	font-weight: 500;
+}
+
+.order-time-line {
+	font-size: 0.85rem;
+	color: var(--ion-color-medium);
+}
+
+.order-card-header {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
 }
 
 .order-status-content {
@@ -28,21 +159,54 @@
 	padding-top: 0;
 }
 
-.order-total-line {
-	display: block;
-	font-size: 1rem;
+.alumno-accordions {
+	padding: 12px 16px;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
 }
 
-.order-status-badge {
-	display: inline-block;
-	padding: 4px 10px;
+.alumno-accordions ion-accordion {
 	border-radius: 12px;
-	background: #ffd54f;
-	font-size: 0.85rem;
-	font-weight: 600;
-	text-transform: capitalize;
+	overflow: hidden;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.10);
+	background: var(--ion-card-background, #fff);
 }
 
-.order-status-done {
-	background: #66bb6a;
+.alumno-accordions ion-accordion ion-item[slot="header"] {
+	--background: var(--ion-card-background, #fff);
+	--color: var(--ion-text-color, #000);
 }
+
+.accordion-header-label {
+	font-size: 1.05rem;
+	font-weight: 700;
+}
+
+.accordion-count {
+	font-weight: 400;
+	color: var(--ion-color-medium);
+}
+
+.accordion-content {
+	padding: 4px 0 8px;
+}
+
+.accordion-content ion-card {
+	margin: 8px 12px;
+	--background: var(--ion-card-background, #fff);
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+@media (prefers-color-scheme: dark) {
+	.accordion-content ion-card {
+		border: 1px solid rgba(255, 255, 255, 0.08);
+		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+	}
+
+	.alumno-accordions ion-accordion {
+		box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+		border: 1px solid rgba(255, 255, 255, 0.08);
+	}
+}
+

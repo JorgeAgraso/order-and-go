@@ -3,15 +3,18 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/tabs/orders"></ion-back-button>
     </ion-buttons>
-    <ion-title class="order-header-title" *ngIf="order">Pedido {{ order.orderNumber }}</ion-title>
+    <ion-title class="order-header-title" *ngIf="order">Pedido #{{ order.id }}</ion-title>
     <ion-title class="order-header-title" *ngIf="!order">Detalle del pedido</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-list *ngIf="order">
-    <ion-item *ngFor="let product of order.products">
-      <ion-label>{{ product.name }} - {{ getProductAmountLabel(product.amount) }}</ion-label>
+  <ion-list *ngIf="order" class="details-product-list">
+    <ion-item *ngFor="let detalle of order.detalles">
+      <ion-label>
+        <h2>{{ detalle.producto?.nombre }}</h2>
+        <p>x{{ detalle.cantidad }} — {{ detalle.subtotal | number:'1.2-2' }} €</p>
+      </ion-label>
     </ion-item>
   </ion-list>
 
@@ -20,19 +23,39 @@
   </ion-text>
 </ion-content>
 
-<ion-footer *ngIf="order">
-  <ion-toolbar>
-    <div class="order-footer-row">
-      <ion-text class="order-footer-time">{{ order.orderTime }}</ion-text>
-      <ion-text
-        class="order-status-badge"
-        [class.order-status-done]="order.status === 'hecho'"
-      >
-        {{ order.status }}
-      </ion-text>
+<ion-footer *ngIf="order" class="details-footer">
+  <div class="details-summary-card">
+    <div class="summary-row" *ngIf="isCafeteria() && order.usuario">
+      <span class="summary-label">Cliente</span>
+      <span class="summary-value">{{ order.usuario.nombre }} {{ order.usuario.apellidos }}</span>
     </div>
-    <ion-text>
-      <h2>Total del pedido: {{ getOrderTotalLabel() }}</h2>
-    </ion-text>
-  </ion-toolbar>
+    <div class="summary-row">
+      <span class="summary-label">Estado</span>
+      <ion-badge [color]="getStatusColor(order.estado)">{{ getStatusLabel(order.estado) }}</ion-badge>
+    </div>
+    <div class="summary-row" *ngIf="order.horaRecogida">
+      <span class="summary-label">Hora de recogida</span>
+      <span class="summary-value">{{ order.horaRecogida }}</span>
+    </div>
+    <div class="summary-row summary-total">
+      <span class="summary-label">Total</span>
+      <span class="summary-value summary-total-value">{{ order.total | number:'1.2-2' }} €</span>
+    </div>
+
+    <!-- Acciones cafetería -->
+    <div class="summary-actions" *ngIf="isCafeteria()">
+      <ion-button *ngIf="order.estado === 'PENDIENTE' || order.estado === 'EN_PREPARACION'"
+        expand="block" [color]="getAdvanceColor()" (click)="advanceOrder()" (keydown.enter)="advanceOrder()">
+        {{ getAdvanceLabel() }}
+      </ion-button>
+      <ion-button *ngIf="order.estado === 'LISTO'"
+        expand="block" color="success" (click)="deliverOrder()" (keydown.enter)="deliverOrder()">
+        Entregar
+      </ion-button>
+      <ion-button *ngIf="order.estado === 'PENDIENTE' || order.estado === 'EN_PREPARACION'"
+        expand="block" color="danger" (click)="cancelOrder()" (keydown.enter)="cancelOrder()">
+        Cancelar
+      </ion-button>
+    </div>
+  </div>
 </ion-footer>

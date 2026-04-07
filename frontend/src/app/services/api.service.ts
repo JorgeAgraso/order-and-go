@@ -45,12 +45,28 @@ export class ApiService {
     return this.http.get(`${this.apiUrl}/productos/disponibles`);
   }
 
+  getAllProductos(): Observable<any> {
+    return this.http.get(`${this.apiUrl}/productos`);
+  }
+
   getProductoById(id: number): Observable<any> {
     return this.http.get(`${this.apiUrl}/productos/${id}`);
   }
 
   buscarProductos(nombre: string): Observable<any> {
     return this.http.get(`${this.apiUrl}/productos/buscar?nombre=${nombre}`);
+  }
+
+  crearProducto(producto: any): Observable<any> {
+    return this.http.post(`${this.apiUrl}/productos`, producto);
+  }
+
+  actualizarProducto(id: number, producto: any): Observable<any> {
+    return this.http.put(`${this.apiUrl}/productos/${id}`, producto);
+  }
+
+  eliminarProducto(id: number): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/productos/${id}`);
   }
 
   // ============================================

@@ -3,6 +3,12 @@
     <ion-title>
       Menú
     </ion-title>
+
+    <ion-buttons slot="end" *ngIf="isCafeteria()">
+      <ion-button type="button" aria-label="Añadir producto" (click)="goToNewProduct()">
+        <ion-icon slot="icon-only" name="add" aria-hidden="true"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
@@ -12,6 +18,18 @@
       <ion-title size="large">Menú</ion-title>
     </ion-toolbar>
   </ion-header>
+
+  <div class="category-filters">
+    <button class="category-chip" [class.active]="activeCategory === null" (click)="setCategory(null)">
+      <ion-icon name="grid" aria-hidden="true"></ion-icon>
+      <span>Todo</span>
+    </button>
+    <button class="category-chip" *ngFor="let cat of categories"
+      [class.active]="activeCategory === cat.id" (click)="setCategory(cat.id)">
+      <ion-icon [name]="getCategoryIcon(cat.nombre)" aria-hidden="true"></ion-icon>
+      <span>{{ cat.nombre }}</span>
+    </button>
+  </div>
 
   <ion-grid>
     <ion-row>
@@ -24,11 +42,20 @@
           </ion-card-header>
           <ion-card-content class="add-product-content">
             <ion-button
+              *ngIf="!isCafeteria()"
               class="add-product-button"
-              aria-label="Añadir producto"
+              aria-label="Pedir producto"
               (click)="orderProductFromMenu($event, product)"
             >
               Pedir
+            </ion-button>
+            <ion-button
+              *ngIf="isCafeteria()"
+              class="add-product-button"
+              aria-label="Editar producto"
+              (click)="editProductFromMenu($event, product)"
+            >
+              Editar
             </ion-button>
           </ion-card-content>
         </ion-card>
@@ -38,7 +65,7 @@
 
 </ion-content>
 
-<ion-footer *ngIf="totalAmount() > 0 && !isOrdersPopupClosed" class="orders-popup">
+<ion-footer *ngIf="!isCafeteria() && totalAmount() > 0 && !isOrdersPopupClosed" class="orders-popup">
   <ion-toolbar>
     <ion-button
       fill="clear"

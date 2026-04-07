@@ -42,6 +42,49 @@ export class ProductService {
     }
   }
 
+  async getCategories(options?: { onlyActive?: boolean }): Promise<Array<{ id: number; nombre: string }>> {
+    try {
+      const data = await firstValueFrom(this.apiService.getCategorias());
+      return (data || []).map((cat: any) => ({
+        id: cat.id,
+        nombre: cat.nombre,
+      }));
+    } catch (error) {
+      console.error('Error al obtener categorías:', error);
+      return [];
+    }
+  }
+
+  async createProduct(payload: {
+    nombre: string;
+    descripcion?: string | null;
+    precio: number;
+    categoria?: { id: number } | null;
+    stockActual?: number;
+    disponible?: boolean;
+    imagenUrl?: string | null;
+  }): Promise<Product> {
+    const data = await firstValueFrom(this.apiService.crearProducto(payload));
+    return this.mapToProduct(data);
+  }
+
+  async updateProduct(productId: number, payload: {
+    nombre?: string;
+    descripcion?: string | null;
+    precio?: number;
+    categoria?: { id: number } | null;
+    stockActual?: number;
+    disponible?: boolean;
+    imagenUrl?: string | null;
+  }): Promise<Product> {
+    const data = await firstValueFrom(this.apiService.actualizarProducto(productId, payload));
+    return this.mapToProduct(data);
+  }
+
+  async deleteProduct(productId: number): Promise<void> {
+    await firstValueFrom(this.apiService.eliminarProducto(productId));
+  }
+
   private mapToProduct(dto: any): Product {
     return {
       id: dto.id,

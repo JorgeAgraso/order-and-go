@@ -5,4 +5,5 @@ export interface MenuProduct {
   image: string;
   description: string;
   amount: number;
+  categoryId: number | null;
 }

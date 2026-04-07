@@ -19,11 +19,9 @@ export class OrderService {
       const productMap = new Map<number, number>();
       
       for (const p of products) {
-        // Asumiendo que OrderedProduct tiene un productId
-        const productId = (p as any).productId || (p as any).id;
-        if (productId) {
-          const currentQty = productMap.get(productId) || 0;
-          productMap.set(productId, currentQty + 1);
+        if (p.productId) {
+          const currentQty = productMap.get(p.productId) || 0;
+          productMap.set(p.productId, currentQty + 1);
         }
       }
 
@@ -82,6 +80,26 @@ export class OrderService {
     } catch (error) {
       console.error(`Error al cancelar pedido ${orderId}:`, error);
       return false;
+    }
+  }
+
+  async getPendingOrders(): Promise<any[]> {
+    try {
+      const data = await firstValueFrom(this.apiService.getPedidosPendientes());
+      return data || [];
+    } catch (error) {
+      console.error('Error al obtener pedidos pendientes:', error);
+      return [];
+    }
+  }
+
+  async changeOrderStatus(orderId: number, estado: string): Promise<any | null> {
+    try {
+      const data = await firstValueFrom(this.apiService.cambiarEstadoPedido(orderId, estado));
+      return data;
+    } catch (error) {
+      console.error(`Error al cambiar estado del pedido ${orderId}:`, error);
+      return null;
     }
   }
 }

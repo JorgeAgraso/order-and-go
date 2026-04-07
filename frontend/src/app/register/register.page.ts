@@ -24,7 +24,7 @@ import {
   IonTitle,
   IonToolbar,
 } from '@ionic/angular/standalone';
-import { RegisterService } from '../services/register.service';
+import { AuthService } from '../services/auth.service';
 
 @Component({
   selector: 'app-register',
@@ -67,7 +67,7 @@ export class RegisterPage {
 
   constructor(
     private formBuilder: FormBuilder,
-    private registerService: RegisterService,
+    private authService: AuthService,
     private router: Router
   ) {}
 
@@ -110,29 +110,24 @@ export class RegisterPage {
     this.isSubmitting = true;
 
     try {
-      const response = await this.registerService.signUp(
-        email,
-        password,
+      const success = await this.authService.register({
         nombre,
         apellidos,
-        telefono || undefined
-      );
-
-      console.log('[RegisterPage] respuesta de signUp recibida', {
-        hasError: !!response.error,
-        userId: response.data.user?.id ?? null,
-        email: response.data.user?.email ?? null,
+        email,
+        password,
+        telefono: telefono || undefined,
       });
 
-      if (response.error) {
-        this.errorMessage = response.error.message;
+      console.log('[RegisterPage] respuesta de register recibida', { success });
+
+      if (!success) {
+        this.errorMessage = 'No se pudo completar el registro.';
         return;
       }
 
-      this.successMessage =
-        'Cuenta creada correctamente. Revisa tu correo para confirmar el registro.';
+      this.successMessage = 'Cuenta creada correctamente. Iniciando sesión...';
       this.registerForm.reset();
-      await this.router.navigate(['/login'], { replaceUrl: true });
+      await this.router.navigate(['/tabs/menu'], { replaceUrl: true });
     } catch (error) {
       console.error(error);
       this.errorMessage = 'No se pudo completar el registro.';

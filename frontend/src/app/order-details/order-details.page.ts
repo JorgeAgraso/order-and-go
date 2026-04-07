@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NgFor, NgIf } from '@angular/common';
+import { NgFor, NgIf, DecimalPipe } from '@angular/common';
 import {
   IonHeader,
   IonToolbar,
@@ -12,8 +12,13 @@ import {
   IonFooter,
   IonButtons,
   IonBackButton,
+  IonBadge,
+  IonButton,
+  AlertController,
+  NavController,
 } from '@ionic/angular/standalone';
-import { ConfirmedOrder, OrderTotalService } from '../services/order-total.service';
+import { AuthService } from '../services/auth.service';
+import { OrderService } from '../services/order.service';
 
 @Component({
   selector: 'app-order-details',
@@ -22,6 +27,7 @@ import { ConfirmedOrder, OrderTotalService } from '../services/order-total.servi
   imports: [
     NgFor,
     NgIf,
+    DecimalPipe,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -33,46 +39,95 @@ import { ConfirmedOrder, OrderTotalService } from '../services/order-total.servi
     IonFooter,
     IonButtons,
     IonBackButton,
+    IonBadge,
+    IonButton,
   ],
 })
 export class OrderDetailsPage {
-  private selectedOrderNumber: number | null = null;
+  order: any = null;
 
-  constructor(private orderTotalService: OrderTotalService) {
-    const orderFromState = history.state.order as ConfirmedOrder | undefined;
-
-    this.selectedOrderNumber = orderFromState?.orderNumber ?? null;
+  constructor(
+    private readonly authService: AuthService,
+    private readonly orderService: OrderService,
+    private readonly alertController: AlertController,
+    private readonly navController: NavController
+  ) {
+    this.order = history.state.order ?? null;
   }
 
-  get order(): ConfirmedOrder | null {
-    if (this.selectedOrderNumber === null) {
-      return null;
+  isCafeteria(): boolean {
+    return this.authService.isCafeteria();
+  }
+
+  async advanceOrder() {
+    if (!this.order) return;
+    const nextStatus = this.order.estado === 'PENDIENTE' ? 'EN_PREPARACION' : 'LISTO';
+    const updated = await this.orderService.changeOrderStatus(this.order.id, nextStatus);
+    if (updated) {
+      this.navController.back();
     }
-
-    return (
-      this.orderTotalService
-        .confirmedOrders()
-        .find((order) => order.orderNumber === this.selectedOrderNumber) ?? null
-    );
   }
 
-  getProductAmountLabel(amount: number) {
-    return amount.toFixed(2).replace('.', ',') + ' €';
+  async cancelOrder() {
+    const alert = await this.alertController.create({
+      header: 'Cancelar pedido',
+      message: '¿Estás seguro de que quieres cancelar este pedido?',
+      buttons: [
+        { text: 'No', role: 'cancel' },
+        {
+          text: 'Sí, cancelar',
+          role: 'destructive',
+          handler: async () => {
+            const updated = await this.orderService.changeOrderStatus(this.order.id, 'CANCELADO');
+            if (updated) {
+              this.navController.back();
+            }
+          },
+        },
+      ],
+    });
+    await alert.present();
   }
 
-  getOrderTotalLabel() {
-    if (!this.order) {
-      return '';
+  async deliverOrder() {
+    if (!this.order) return;
+    const updated = await this.orderService.changeOrderStatus(this.order.id, 'ENTREGADO');
+    if (updated) {
+      this.navController.back();
     }
+  }
 
-    const orderTotal =
-      typeof this.order.total === 'number' && !Number.isNaN(this.order.total)
-        ? this.order.total
-        : this.order.products.reduce(
-            (accumulator, product) => accumulator + product.amount,
-            0
-          );
+  getAdvanceLabel(): string {
+    if (this.order?.estado === 'PENDIENTE') return 'Preparar';
+    if (this.order?.estado === 'EN_PREPARACION') return 'Listo';
+    return '';
+  }
 
-    return orderTotal.toFixed(2).replace('.', ',') + ' €';
+  getAdvanceColor(): string {
+    if (this.order?.estado === 'PENDIENTE') return 'primary';
+    if (this.order?.estado === 'EN_PREPARACION') return 'success';
+    return 'medium';
+  }
+
+  getStatusColor(estado: string): string {
+    switch (estado?.toUpperCase()) {
+      case 'PENDIENTE': return 'warning';
+      case 'EN_PREPARACION': return 'primary';
+      case 'LISTO': return 'success';
+      case 'ENTREGADO': return 'medium';
+      case 'CANCELADO': return 'danger';
+      default: return 'medium';
+    }
+  }
+
+  getStatusLabel(estado: string): string {
+    switch (estado?.toUpperCase()) {
+      case 'PENDIENTE': return 'Pendiente';
+      case 'EN_PREPARACION': return 'Preparando';
+      case 'LISTO': return 'Listo';
+      case 'ENTREGADO': return 'Entregado';
+      case 'CANCELADO': return 'Cancelado';
+      default: return estado;
+    }
   }
 }

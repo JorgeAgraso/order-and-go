@@ -110,6 +110,6 @@ export class AuthService {
   }
 
   isCafeteria(): boolean {
-    return this.userRol() === 'CAFETERIA';
+    return (this.userRol() || '').trim().toUpperCase() === 'CAFETERIA';
   }
 }
