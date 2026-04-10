@@ -52,10 +52,6 @@ public class PedidoService {
             if (producto.getStockActual() < detalleDTO.getCantidad()) {
                 throw new RuntimeException("Stock insuficiente para: " + producto.getNombre());
             }
-
-            producto.reducirStock(detalleDTO.getCantidad());
-            productoRepository.save(producto);
-
             DetallePedido detalle = DetallePedido.builder()
                 .pedido(pedido)
                 .producto(producto)
@@ -106,12 +102,6 @@ public class PedidoService {
 
         if (!pedido.puedeCancelarse()) {
             throw new RuntimeException("El pedido no puede ser cancelado en su estado actual");
-        }
-
-        for (DetallePedido detalle : pedido.getDetalles()) {
-            Producto producto = detalle.getProducto();
-            producto.aumentarStock(detalle.getCantidad());
-            productoRepository.save(producto);
         }
 
         pedido.setEstado(Pedido.EstadoPedido.CANCELADO);

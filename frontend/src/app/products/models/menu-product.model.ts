@@ -6,4 +6,5 @@ export interface MenuProduct {
   description: string;
   amount: number;
   categoryId: number | null;
+  stock?: number;
 }

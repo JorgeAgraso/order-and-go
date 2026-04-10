@@ -3,9 +3,11 @@ package com.cifpvillaaguimes.orderandgo.service;
 import com.cifpvillaaguimes.orderandgo.dto.*;
 import com.cifpvillaaguimes.orderandgo.model.Pedido;
 import com.cifpvillaaguimes.orderandgo.model.Producto;
+import com.cifpvillaaguimes.orderandgo.model.DetallePedido;
 import com.cifpvillaaguimes.orderandgo.repository.PedidoRepository;
 import com.cifpvillaaguimes.orderandgo.repository.ProductoRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.Arrays;
@@ -47,13 +49,28 @@ public class CafeteriaService {
             .toList();
     }
 
+    @Transactional
     public PedidoDTO cambiarEstadoPedido(Long pedidoId, String nuevoEstado) {
         Pedido pedido = pedidoRepository.findById(pedidoId)
             .orElseThrow(() -> new RuntimeException("Pedido no encontrado"));
 
         try {
-            Pedido.EstadoPedido estado = Pedido.EstadoPedido.valueOf(nuevoEstado);
-            pedido.setEstado(estado);
+            Pedido.EstadoPedido nuevo = Pedido.EstadoPedido.valueOf(nuevoEstado);
+            Pedido.EstadoPedido anterior = pedido.getEstado();
+
+            // Si se cambia a ENTREGADO y antes no estaba entregado, reducir stock
+            if (nuevo == Pedido.EstadoPedido.ENTREGADO && anterior != Pedido.EstadoPedido.ENTREGADO) {
+                for (DetallePedido detalle : pedido.getDetalles()) {
+                    Producto producto = detalle.getProducto();
+                    if (producto == null) {
+                        throw new IllegalStateException("Producto no encontrado en detalle del pedido");
+                    }
+                    producto.reducirStock(detalle.getCantidad());
+                    productoRepository.save(producto);
+                }
+            }
+
+            pedido.setEstado(nuevo);
             Pedido actualizado = pedidoRepository.save(pedido);
             return pedidoService.convertToDTO(actualizado);
         } catch (IllegalArgumentException e) {

@@ -50,6 +50,7 @@ export class DetailsPage {
     description: '',
     amount: 0,
     categoryId: null,
+    stock: 0,
   };
 
   constructor(

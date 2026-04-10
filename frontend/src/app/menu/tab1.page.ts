@@ -16,7 +16,6 @@ import {
   IonCardHeader,
   IonCardContent,
   IonCardTitle,
-  IonCardSubtitle,
   IonButton,
   IonFooter,
   IonText,
@@ -53,7 +52,6 @@ import { Product } from '../products/models/product.model';
     IonCardHeader,
     IonCardContent,
     IonCardTitle,
-    IonCardSubtitle,
     IonButton,
     IonFooter,
     IonText,
@@ -168,6 +166,7 @@ export class Tab1Page implements OnInit {
       image: product.imageUrl,
       description: product.description,
       amount: product.price,
+      stock: product.stock,
       categoryId: product.categoryId,
     };
   }

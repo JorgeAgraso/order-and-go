@@ -17,6 +17,11 @@
       <ion-text>
         {{ product.description }}
       </ion-text>
+      @if (isCafeteria()) {
+        <ion-text>
+          <p class="product-stock">Stock actual: {{ product.stock ?? 0 }}</p>
+        </ion-text>
+      }
       <ion-text>
         <h2>{{ product.price }}</h2>
       </ion-text>

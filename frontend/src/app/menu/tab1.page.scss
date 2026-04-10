@@ -114,6 +114,26 @@ ion-content {
 	line-height: 1.2;
 }
 
+.price-stock-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+}
+
+.product-price {
+	font-size: 0.9rem;
+	color: var(--ion-text-color);
+}
+
+.product-stock {
+	font-size: 0.9rem;
+	color: var(--ion-text-color);
+	white-space: nowrap;
+	font-family: inherit;
+}
+
 .add-product-content {
 	display: flex;
 	justify-content: center;
