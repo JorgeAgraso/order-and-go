@@ -7,18 +7,23 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">{{ isCafeteria() ? 'Pedidos pendientes' : 'Mis pedidos' }}</ion-title>
-    </ion-toolbar>
-  </ion-header>
+  @if (isLoading) {
+    <div class="spinner-center-wrapper">
+      <ion-spinner class="menu-loading-spinner" name="crescent"></ion-spinner>
+    </div>
+  } @else {
+    <ion-header collapse="condense">
+      <ion-toolbar>
+        <ion-title size="large">{{ isCafeteria() ? 'Pedidos pendientes' : 'Mis pedidos' }}</ion-title>
+      </ion-toolbar>
+    </ion-header>
 
-  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
-    <ion-refresher-content></ion-refresher-content>
-  </ion-refresher>
+    <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+      <ion-refresher-content></ion-refresher-content>
+    </ion-refresher>
 
-  <!-- Vista CAFETERIA -->
-  <ng-container *ngIf="isCafeteria()">
+    <!-- Vista CAFETERIA -->
+    @if (isCafeteria()) {
     <!-- Filtros circulares -->
     <div class="status-filters">
       <button class="status-circle" [class.active]="activeFilter === 'PENDIENTE'" (click)="setFilter('PENDIENTE')">
@@ -43,53 +48,62 @@
 
     <!-- Lista de pedidos filtrada -->
     <ion-list lines="none" class="cafeteria-orders-list">
-      <ion-item-sliding *ngFor="let order of filteredOrders" #sliding (ionDrag)="onSlideDrag(sliding)">
-        <!-- Swipe derecha: Preparar/Listo (PENDIENTE y EN_PREPARACION) o Entregar (LISTO) -->
-        <ion-item-options side="start" (ionSwipe)="order.estado === 'LISTO' ? removeOrder(order, sliding) : advanceOrder(order, sliding)">
-          <ion-item-option
-            *ngIf="order.estado === 'LISTO'"
-            color="success" expandable>
-            Entregar
-          </ion-item-option>
-          <ion-item-option
-            *ngIf="order.estado !== 'LISTO'"
-            [color]="getSwipeColor(order)" expandable>
-            {{ getSwipeLabel(order) }}
-          </ion-item-option>
-        </ion-item-options>
+      @for (order of filteredOrders; track order.id) {
+        <ion-item-sliding #sliding (ionDrag)="onSlideDrag(sliding)">
+          <!-- Swipe derecha: Preparar/Listo (PENDIENTE y EN_PREPARACION) o Entregar (LISTO) -->
+          <ion-item-options side="start" (ionSwipe)="order.estado === 'LISTO' ? removeOrder(order, sliding) : advanceOrder(order, sliding)">
+            @if (order.estado === 'LISTO') {
+              <ion-item-option color="success" expandable>
+                Entregar
+              </ion-item-option>
+            } @else {
+              <ion-item-option [color]="getSwipeColor(order)" expandable>
+                {{ getSwipeLabel(order) }}
+              </ion-item-option>
+            }
+          </ion-item-options>
 
-        <ion-item lines="none" [class.swipe-hint-pendiente]="order.estado === 'PENDIENTE'" [class.swipe-hint-preparacion]="order.estado === 'EN_PREPARACION'" [class.swipe-hint-listo]="order.estado === 'LISTO'" (click)="openOrderDetails(order)" (keydown.enter)="openOrderDetails(order)">
-          <ion-label>
-            <div class="order-name-row">
-              <ion-text class="order-line">Pedido #{{ order.id }}</ion-text>
-              <ion-badge [color]="getStatusColor(order.estado)">{{ getStatusLabel(order.estado) }}</ion-badge>
-            </div>
-            <p class="order-user-line" *ngIf="order.usuario">
-              {{ order.usuario.nombre }} {{ order.usuario.apellidos }}
-            </p>
-            <div class="order-meta-row">
-              <span class="order-total-line">Total: {{ order.total | number:'1.2-2' }} €</span>
-              <span class="order-time-line" *ngIf="order.horaRecogida">Recogida: {{ order.horaRecogida }}</span>
-            </div>
-          </ion-label>
-        </ion-item>
+          <ion-item lines="none" [class.swipe-hint-pendiente]="order.estado === 'PENDIENTE'" [class.swipe-hint-preparacion]="order.estado === 'EN_PREPARACION'" [class.swipe-hint-listo]="order.estado === 'LISTO'" (click)="openOrderDetails(order)" (keydown.enter)="openOrderDetails(order)">
+            <ion-label>
+              <div class="order-name-row">
+                <ion-text class="order-line">Pedido #{{ order.id }}</ion-text>
+                <ion-badge [color]="getStatusColor(order.estado)">{{ getStatusLabel(order.estado) }}</ion-badge>
+              </div>
+              @if (order.usuario) {
+                <p class="order-user-line">
+                  {{ order.usuario.nombre }} {{ order.usuario.apellidos }}
+                </p>
+              }
+              <div class="order-meta-row">
+                <span class="order-total-line">Total: {{ order.total | number:'1.2-2' }} €</span>
+                @if (order.horaRecogida) {
+                  <span class="order-time-line">Recogida: {{ order.horaRecogida }}</span>
+                }
+              </div>
+            </ion-label>
+          </ion-item>
 
-        <!-- Swipe izquierda: Cancelar (solo PENDIENTE y EN_PREPARACION) -->
-        <ion-item-options *ngIf="order.estado !== 'LISTO'" side="end" (ionSwipe)="removeOrder(order, sliding)">
-          <ion-item-option color="danger" expandable>
-            Cancelar
-          </ion-item-option>
-        </ion-item-options>
-      </ion-item-sliding>
+          <!-- Swipe izquierda: Cancelar (solo PENDIENTE y EN_PREPARACION) -->
+          @if (order.estado !== 'LISTO') {
+            <ion-item-options side="end" (ionSwipe)="removeOrder(order, sliding)">
+              <ion-item-option color="danger" expandable>
+                Cancelar
+              </ion-item-option>
+            </ion-item-options>
+          }
+        </ion-item-sliding>
+      }
     </ion-list>
 
-    <ion-text *ngIf="filteredOrders.length === 0 && !isLoading" class="empty-orders-text">
-      No hay pedidos en esta sección
-    </ion-text>
-  </ng-container>
+    @if (filteredOrders.length === 0 && !isLoading) {
+      <ion-text class="empty-orders-text">
+        No hay pedidos en esta sección
+      </ion-text>
+    }
+  }
 
   <!-- Vista ALUMNO: pedidos propios con accordions -->
-  <ng-container *ngIf="!isCafeteria()">
+  @if (!isCafeteria()) {
     <ion-accordion-group [multiple]="true" [value]="['active']" class="alumno-accordions">
       <!-- Mis Pedidos (activos) -->
       <ion-accordion value="active">
@@ -97,27 +111,32 @@
           <ion-label class="accordion-header-label">Pedidos activos <span class="accordion-count">({{ activeOrders.length }})</span></ion-label>
         </ion-item>
         <div slot="content" class="accordion-content">
-          <ion-card
-            *ngFor="let order of activeOrders"
-            tabindex="0"
-            (click)="openOrderDetails(order)"
-            (keydown.enter)="openOrderDetails(order)"
-            (keydown.space)="openOrderDetails(order)">
-            <ion-card-header class="order-card-header">
-              <div class="order-name-row">
-                <ion-text class="order-line">Pedido #{{ order.id }}</ion-text>
-                <ion-badge [color]="getStatusColor(order.estado)">{{ getStatusLabel(order.estado) }}</ion-badge>
-              </div>
-            </ion-card-header>
-            <ion-card-content class="order-status-content">
-              <ion-text class="order-total-line">Total: {{ order.total | number:'1.2-2' }} €</ion-text>
-              <ion-text class="order-time-line" *ngIf="order.horaRecogida">Recogida: {{ order.horaRecogida }}</ion-text>
-            </ion-card-content>
-          </ion-card>
+          @for (order of activeOrders; track order.id) {
+            <ion-card
+              tabindex="0"
+              (click)="openOrderDetails(order)"
+              (keydown.enter)="openOrderDetails(order)"
+              (keydown.space)="openOrderDetails(order)">
+              <ion-card-header class="order-card-header">
+                <div class="order-name-row">
+                  <ion-text class="order-line">Pedido #{{ order.id }}</ion-text>
+                  <ion-badge [color]="getStatusColor(order.estado)">{{ getStatusLabel(order.estado) }}</ion-badge>
+                </div>
+              </ion-card-header>
+              <ion-card-content class="order-status-content">
+                <ion-text class="order-total-line">Total: {{ order.total | number:'1.2-2' }} €</ion-text>
+                @if (order.horaRecogida) {
+                  <ion-text class="order-time-line">Recogida: {{ order.horaRecogida }}</ion-text>
+                }
+              </ion-card-content>
+            </ion-card>
+          }
 
-          <ion-text *ngIf="activeOrders.length === 0 && !isLoading" class="empty-orders-text">
-            No tienes pedidos activos
-          </ion-text>
+          @if (activeOrders.length === 0 && !isLoading) {
+            <ion-text class="empty-orders-text">
+              No tienes pedidos activos
+            </ion-text>
+          }
         </div>
       </ion-accordion>
 
@@ -127,30 +146,36 @@
           <ion-label class="accordion-header-label">Historial <span class="accordion-count">({{ historyOrders.length }})</span></ion-label>
         </ion-item>
         <div slot="content" class="accordion-content">
-          <ion-card
-            *ngFor="let order of historyOrders"
-            tabindex="0"
-            (click)="openOrderDetails(order)"
-            (keydown.enter)="openOrderDetails(order)"
-            (keydown.space)="openOrderDetails(order)">
-            <ion-card-header class="order-card-header">
-              <div class="order-name-row">
-                <ion-text class="order-line">Pedido #{{ order.id }}</ion-text>
-                <ion-badge [color]="getStatusColor(order.estado)">{{ getStatusLabel(order.estado) }}</ion-badge>
-              </div>
-            </ion-card-header>
-            <ion-card-content class="order-status-content">
-              <ion-text class="order-total-line">Total: {{ order.total | number:'1.2-2' }} €</ion-text>
-              <ion-text class="order-time-line" *ngIf="order.horaRecogida">Recogida: {{ order.horaRecogida }}</ion-text>
-            </ion-card-content>
-          </ion-card>
+          @for (order of historyOrders; track order.id) {
+            <ion-card
+              tabindex="0"
+              (click)="openOrderDetails(order)"
+              (keydown.enter)="openOrderDetails(order)"
+              (keydown.space)="openOrderDetails(order)">
+              <ion-card-header class="order-card-header">
+                <div class="order-name-row">
+                  <ion-text class="order-line">Pedido #{{ order.id }}</ion-text>
+                  <ion-badge [color]="getStatusColor(order.estado)">{{ getStatusLabel(order.estado) }}</ion-badge>
+                </div>
+              </ion-card-header>
+              <ion-card-content class="order-status-content">
+                <ion-text class="order-total-line">Total: {{ order.total | number:'1.2-2' }} €</ion-text>
+                @if (order.horaRecogida) {
+                  <ion-text class="order-time-line">Recogida: {{ order.horaRecogida }}</ion-text>
+                }
+              </ion-card-content>
+            </ion-card>
+          }
 
-          <ion-text *ngIf="historyOrders.length === 0 && !isLoading" class="empty-orders-text">
-            No hay pedidos en tu historial
-          </ion-text>
+          @if (historyOrders.length === 0 && !isLoading) {
+            <ion-text class="empty-orders-text">
+              No hay pedidos en tu historial
+            </ion-text>
+          }
         </div>
       </ion-accordion>
     </ion-accordion-group>
-  </ng-container>
+  }
 
+  }
 </ion-content>

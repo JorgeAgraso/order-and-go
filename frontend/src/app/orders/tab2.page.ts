@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
-import { NgFor, NgIf, DecimalPipe } from '@angular/common';
-import { Router, NavigationEnd } from '@angular/router';
-import { ViewWillEnter } from '@ionic/angular';
+import { DecimalPipe } from '@angular/common';
+import { Router } from '@angular/router';
+
 import {
   IonHeader,
   IonToolbar,
@@ -22,6 +22,7 @@ import {
   IonRefresherContent,
   IonAccordionGroup,
   IonAccordion,
+  IonSpinner,
   AlertController,
 } from '@ionic/angular/standalone';
 import { AuthService } from '../services/auth.service';
@@ -32,8 +33,6 @@ import { OrderService } from '../services/order.service';
   templateUrl: 'tab2.page.html',
   styleUrls: ['tab2.page.scss'],
   imports: [
-    NgFor,
-    NgIf,
     DecimalPipe,
     IonHeader,
     IonToolbar,
@@ -54,9 +53,10 @@ import { OrderService } from '../services/order.service';
     IonRefresherContent,
     IonAccordionGroup,
     IonAccordion,
+    IonSpinner,
   ],
 })
-export class Tab2Page implements ViewWillEnter, OnInit {
+export class Tab2Page implements OnInit {
   allOrders: any[] = [];
   isLoading = false;
   activeFilter: 'PENDIENTE' | 'EN_PREPARACION' | 'LISTO' = 'PENDIENTE';
@@ -69,21 +69,17 @@ export class Tab2Page implements ViewWillEnter, OnInit {
     private readonly alertController: AlertController
   ) {}
 
+
   ngOnInit() {
-    this.router.events.subscribe((event) => {
-      if (event instanceof NavigationEnd && event.url.includes('/tabs/orders')) {
-        this.loadOrders();
-      }
-    });
+    this.loadOrders();
   }
 
   isCafeteria(): boolean {
     return this.authService.isCafeteria();
   }
 
-  ionViewWillEnter() {
-    this.loadOrders();
-  }
+
+  // ionViewWillEnter removed to avoid reloading orders every time the tab is entered
 
   async loadOrders() {
     this.isLoading = true;

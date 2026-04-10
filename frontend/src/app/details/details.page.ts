@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import { NgIf } from '@angular/common';
 import { Router } from '@angular/router';
 import { OrderTotalService } from '../services/order-total.service';
 import { AuthService } from '../services/auth.service';
@@ -26,7 +25,6 @@ import {
   templateUrl: 'details.page.html',
   styleUrls: ['details.page.scss'],
   imports: [
-    NgIf,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -55,9 +53,9 @@ export class DetailsPage {
   };
 
   constructor(
-    private router: Router,
-    private orderTotalService: OrderTotalService,
-    private authService: AuthService
+    private readonly router: Router,
+    private readonly orderTotalService: OrderTotalService,
+    private readonly authService: AuthService
   ) {
     const productFromState = history.state.product as MenuProduct | undefined;
 

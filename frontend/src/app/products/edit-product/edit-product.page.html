@@ -9,7 +9,8 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-grid class="page-grid" *ngIf="!isLoading">
+  @if (!isLoading) {
+  <ion-grid class="page-grid">
     <ion-row>
       <ion-col size="12">
         <ion-card class="section-card">
@@ -43,16 +44,21 @@
               </ion-col>
             </ion-row>
 
-            <ion-item lines="none" class="field-item">
-              <ion-textarea
-                label="Descripción"
-                labelPlacement="floating"
-                fill="outline"
-                [(ngModel)]="description"
-                name="description"
-                autoGrow="true"
-              ></ion-textarea>
-            </ion-item>
+            <ion-row class="field-row">
+              <ion-col size="12" size-md="12">
+                <ion-item lines="none" class="field-item">
+                  <ion-textarea
+                    label="Descripción"
+                    labelPlacement="floating"
+                    fill="outline"
+                    [(ngModel)]="description"
+                    name="description"
+                    autoGrow="false"
+                    style="min-height: 40px; max-height: 64px;"
+                  ></ion-textarea>
+                </ion-item>
+              </ion-col>
+            </ion-row>
 
             <ion-row class="field-row">
               <ion-col size="12" size-md="5">
@@ -82,25 +88,31 @@
                     placeholder="Selecciona una categoría"
                   >
                     <ion-select-option [value]="null">Sin categoría</ion-select-option>
-                    <ion-select-option *ngFor="let category of categories" [value]="category.id">
-                      {{ category.nombre }}
-                    </ion-select-option>
+                    @for (category of categories; track category.id) {
+                      <ion-select-option [value]="category.id">
+                        {{ category.nombre }}
+                      </ion-select-option>
+                    }
                   </ion-select>
                 </ion-item>
               </ion-col>
             </ion-row>
 
-            <ion-item lines="none" class="field-item">
-              <ion-input
-                label="Foto (URL)"
-                labelPlacement="floating"
-                fill="outline"
-                [(ngModel)]="imageUrl"
-                name="imageUrl"
-                inputmode="url"
-                autocomplete="off"
-              ></ion-input>
-            </ion-item>
+            <ion-row class="field-row">
+              <ion-col size="12" size-md="12">
+                <ion-item lines="none" class="field-item">
+                  <ion-input
+                    label="Foto (URL)"
+                    labelPlacement="floating"
+                    fill="outline"
+                    [(ngModel)]="imageUrl"
+                    name="imageUrl"
+                    inputmode="url"
+                    autocomplete="off"
+                  ></ion-input>
+                </ion-item>
+              </ion-col>
+            </ion-row>
           </ion-card-content>
         </ion-card>
       </ion-col>
@@ -113,6 +125,7 @@
             expand="block"
             color="primary"
             (click)="update()"
+            (keydown.enter)="update()"
             [disabled]="!isFormValid() || isSaving"
           >
             Actualizar producto
@@ -122,6 +135,7 @@
             expand="block"
             color="danger"
             (click)="remove()"
+            (keydown.enter)="remove()"
             [disabled]="isSaving"
           >
             Eliminar producto
@@ -130,4 +144,5 @@
       </ion-col>
     </ion-row>
   </ion-grid>
+  }
 </ion-content>

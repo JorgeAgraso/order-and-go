@@ -5,47 +5,46 @@ import com.cifpvillaaguimes.orderandgo.model.Pedido;
 import com.cifpvillaaguimes.orderandgo.model.Producto;
 import com.cifpvillaaguimes.orderandgo.repository.PedidoRepository;
 import com.cifpvillaaguimes.orderandgo.repository.ProductoRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class CafeteriaService {
 
-    @Autowired
-    private PedidoRepository pedidoRepository;
+    private final PedidoRepository pedidoRepository;
+    private final ProductoRepository productoRepository;
+    private final PedidoService pedidoService;
+    private final ProductoService productoService;
 
-    @Autowired
-    private ProductoRepository productoRepository;
-
-    @Autowired
-    private PedidoService pedidoService;
-
-    @Autowired
-    private ProductoService productoService;
+    public CafeteriaService(PedidoRepository pedidoRepository, ProductoRepository productoRepository,
+                            PedidoService pedidoService, ProductoService productoService) {
+        this.pedidoRepository = pedidoRepository;
+        this.productoRepository = productoRepository;
+        this.pedidoService = pedidoService;
+        this.productoService = productoService;
+    }
 
     public List<PedidoDTO> getPedidosPendientes() {
         return pedidoRepository.findByEstadoInOrderByFechaPedidoDesc(
             Arrays.asList(Pedido.EstadoPedido.PENDIENTE, Pedido.EstadoPedido.EN_PREPARACION, Pedido.EstadoPedido.LISTO)
             ).stream()
-            .map(pedido -> pedidoService.convertToDTO(pedido))
-            .collect(Collectors.toList());
+            .map(pedidoService::convertToDTO)
+            .toList();
     }
 
     public List<PedidoDTO> getPedidosListos() {
         return pedidoRepository.findPedidosListosDeHoy().stream()
-            .map(pedido -> pedidoService.convertToDTO(pedido))
-            .collect(Collectors.toList());
+            .map(pedidoService::convertToDTO)
+            .toList();
     }
 
     public List<PedidoDTO> getPedidosHoy() {
         return pedidoRepository.findPedidosDeHoy().stream()
-            .map(pedido -> pedidoService.convertToDTO(pedido))
-            .collect(Collectors.toList());
+            .map(pedidoService::convertToDTO)
+            .toList();
     }
 
     public PedidoDTO cambiarEstadoPedido(Long pedidoId, String nuevoEstado) {
@@ -58,7 +57,7 @@ public class CafeteriaService {
             Pedido actualizado = pedidoRepository.save(pedido);
             return pedidoService.convertToDTO(actualizado);
         } catch (IllegalArgumentException e) {
-            throw new RuntimeException("Estado inválido: " + nuevoEstado);
+            throw new IllegalStateException("Estado inválido: " + nuevoEstado);
         }
     }
 
@@ -99,15 +98,15 @@ public class CafeteriaService {
     public List<ProductoDTO> getProductosStockBajo() {
         List<Producto> productos = productoRepository.findProductosConStockBajo(10);
         return productos.stream()
-            .map(p -> productoService.convertToDTO(p))
-            .collect(Collectors.toList());
+            .map(productoService::convertToDTO)
+            .toList();
     }
 
     public List<ProductoDTO> getProductosAgotados() {
         List<Producto> productos = productoRepository.findProductosAgotados();
         return productos.stream()
-            .map(p -> productoService.convertToDTO(p))
-            .collect(Collectors.toList());
+            .map(productoService::convertToDTO)
+            .toList();
     }
 
     public DashboardDTO getDashboard() {
@@ -117,8 +116,8 @@ public class CafeteriaService {
         
         List<PedidoDTO> ultimosPedidos = pedidoRepository.findPedidosDeHoy().stream()
             .limit(5)
-            .map(pedido -> pedidoService.convertToDTO(pedido))
-            .collect(Collectors.toList());
+            .map(pedidoService::convertToDTO)
+            .toList();
 
         return DashboardDTO.builder()
             .pedidosPendientes(estadisticas.getPedidosPendientes())

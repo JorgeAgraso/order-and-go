@@ -1,5 +1,4 @@
-import { Component, effect, OnInit } from '@angular/core';
-import { NgFor, NgIf } from '@angular/common';
+import { Component, effect, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs/operators';
@@ -18,7 +17,6 @@ import {
   IonCardContent,
   IonCardTitle,
   IonCardSubtitle,
-  IonImg,
   IonButton,
   IonFooter,
   IonText,
@@ -29,6 +27,7 @@ import {
   IonSelectOption,
   IonIcon,
   IonButtons,
+  IonSpinner,
 } from '@ionic/angular/standalone';
 import { OrderTotalService } from '../services/order-total.service';
 import { ProductService } from '../services/product.service';
@@ -40,9 +39,8 @@ import { Product } from '../products/models/product.model';
   selector: 'app-tab1',
   templateUrl: 'tab1.page.html',
   styleUrls: ['tab1.page.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    NgFor,
-    NgIf,
     FormsModule,
     IonHeader,
     IonToolbar,
@@ -56,7 +54,6 @@ import { Product } from '../products/models/product.model';
     IonCardContent,
     IonCardTitle,
     IonCardSubtitle,
-    IonImg,
     IonButton,
     IonFooter,
     IonText,
@@ -67,30 +64,43 @@ import { Product } from '../products/models/product.model';
     IonSelectOption,
     IonIcon,
     IonButtons,
+    // Add spinner
+    IonSpinner,
   ],
 })
 export class Tab1Page implements OnInit {
-  products: MenuProduct[] = [];
   allProducts: MenuProduct[] = [];
-  categories: Array<{ id: number; nombre: string }> = [];
+  categories: Array<{ id: number; nombre: string; icon: string }> = [];
   activeCategory: number | null = null; // null = all
+  cafeteria = false;
 
   totalAmount = this.orderTotalService.total;
   orderedProducts = this.orderTotalService.orders;
   isOrdersPopupClosed = false;
   selectedOrderTime = '12:15';
 
+  loading = true;
+
+  private static readonly CATEGORY_ICONS: Record<string, string> = {
+    bocadillos: 'fast-food',
+    bebidas: 'cafe',
+    'bollería': 'pizza',
+    snacks: 'bag',
+  };
+
   constructor(
-    private router: Router,
-    private orderTotalService: OrderTotalService,
-    private productService: ProductService,
-    private authService: AuthService
+    private readonly router: Router,
+    private readonly orderTotalService: OrderTotalService,
+    private readonly productService: ProductService,
+    private readonly authService: AuthService,
+    private readonly cdr: ChangeDetectorRef
   ) {
     addIcons({ close, add, fastFood, cafe, pizza, bag, grid });
 
     effect(() => {
       if (this.totalAmount() > 0) {
         this.isOrdersPopupClosed = false;
+        this.cdr.markForCheck();
       }
     });
 
@@ -105,18 +115,22 @@ export class Tab1Page implements OnInit {
       });
   }
 
-  isCafeteria(): boolean {
-    return this.authService.isCafeteria();
-  }
-
-  async ngOnInit() {
-    await this.loadCategories();
-    await this.loadProducts();
+  ngOnInit() {
+    this.cafeteria = this.authService.isCafeteria();
+    this.loading = true;
+    void this.loadCategories().then(() => this.loadProducts()).finally(() => {
+      this.loading = false;
+      this.cdr.markForCheck();
+    });
   }
 
   private async loadCategories() {
     try {
-      this.categories = await this.productService.getCategories();
+      const raw = await this.productService.getCategories();
+      this.categories = raw.map((cat) => ({
+        ...cat,
+        icon: Tab1Page.CATEGORY_ICONS[cat.nombre.toLowerCase()] ?? 'square',
+      }));
     } catch (error) {
       console.error(error);
       this.categories = [];
@@ -129,35 +143,21 @@ export class Tab1Page implements OnInit {
         onlyAvailable: true,
       });
       this.allProducts = products.map((product) => this.mapProductToMenu(product));
-      this.applyFilter();
+      this.cdr.markForCheck();
     } catch (error) {
       console.error(error);
       this.allProducts = [];
-      this.products = [];
+      this.cdr.markForCheck();
     }
   }
 
   setCategory(categoryId: number | null) {
+    if (this.activeCategory === categoryId) return;
     this.activeCategory = categoryId;
-    this.applyFilter();
   }
 
-  private applyFilter() {
-    if (this.activeCategory === null) {
-      this.products = [...this.allProducts];
-    } else {
-      this.products = this.allProducts.filter((p) => p.categoryId === this.activeCategory);
-    }
-  }
-
-  getCategoryIcon(nombre: string): string {
-    switch (nombre.toLowerCase()) {
-      case 'bocadillos': return 'fast-food';
-      case 'bebidas': return 'cafe';
-      case 'bollería': return 'pizza';
-      case 'snacks': return 'bag';
-      default: return 'square';
-    }
+  isVisible(product: MenuProduct): boolean {
+    return this.activeCategory === null || product.categoryId === this.activeCategory;
   }
 
   private mapProductToMenu(product: Product): MenuProduct {

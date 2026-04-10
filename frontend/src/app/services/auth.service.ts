@@ -11,7 +11,7 @@ export class AuthService {
   userEmail = signal('');
   userRol = signal('');
 
-  constructor(private apiService: ApiService) {
+  constructor(private readonly apiService: ApiService) {
     this.checkAuth();
   }
 
@@ -35,7 +35,7 @@ export class AuthService {
         this.apiService.login(email.trim(), password)
       );
 
-      if (response && response.usuario) {
+      if (response?.usuario) {
         const usuario = response.usuario;
         
         // Guardar datos del usuario

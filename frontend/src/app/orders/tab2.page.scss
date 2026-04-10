@@ -1,3 +1,14 @@
+// Centrado del spinner de carga
+.spinner-center-wrapper {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	width: 100vw;
+	height: 80vh;
+}
+.menu-loading-spinner {
+	margin: 0;
+}
 .empty-orders-text {
 	display: block;
 	text-align: center;

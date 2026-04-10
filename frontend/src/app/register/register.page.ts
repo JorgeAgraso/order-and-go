@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import { NgIf } from '@angular/common';
 import {
   AbstractControl,
   FormBuilder,
@@ -31,7 +30,6 @@ import { AuthService } from '../services/auth.service';
   templateUrl: 'register.page.html',
   styleUrls: ['register.page.scss'],
   imports: [
-    NgIf,
     ReactiveFormsModule,
     IonHeader,
     IonToolbar,
@@ -66,9 +64,9 @@ export class RegisterPage {
   );
 
   constructor(
-    private formBuilder: FormBuilder,
-    private authService: AuthService,
-    private router: Router
+    private readonly formBuilder: FormBuilder,
+    private readonly authService: AuthService,
+    private readonly router: Router
   ) {}
 
   async submitRegister() {

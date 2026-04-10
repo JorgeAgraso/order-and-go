@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NgFor, NgIf, DecimalPipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import {
   IonHeader,
   IonToolbar,
@@ -25,8 +25,6 @@ import { OrderService } from '../services/order.service';
   templateUrl: 'order-details.page.html',
   styleUrls: ['order-details.page.scss'],
   imports: [
-    NgFor,
-    NgIf,
     DecimalPipe,
     IonHeader,
     IonToolbar,

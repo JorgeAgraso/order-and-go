@@ -1,5 +1,4 @@
-import { Component } from '@angular/core';
-import { NgFor, NgIf } from '@angular/common';
+import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
@@ -31,8 +30,6 @@ import { ProductService } from '../../services/product.service';
   styleUrls: ['./edit-product.page.scss'],
   standalone: true,
   imports: [
-    NgIf,
-    NgFor,
     FormsModule,
     IonHeader,
     IonToolbar,
@@ -53,7 +50,7 @@ import { ProductService } from '../../services/product.service';
     IonButton,
   ],
 })
-export class EditProductPage {
+export class EditProductPage implements OnInit {
   isLoading = true;
   isSaving = false;
 
@@ -76,7 +73,11 @@ export class EditProductPage {
     private readonly alertController: AlertController
   ) {}
 
-  async ionViewWillEnter() {
+  ngOnInit() {
+    this.loadData();
+  }
+
+  private async loadData() {
     this.isLoading = true;
 
     if (!this.authService.isCafeteria()) {
@@ -85,7 +86,7 @@ export class EditProductPage {
     }
 
     const idParam = this.route.snapshot.paramMap.get('id');
-    const productId = idParam ? Number(idParam) : NaN;
+    const productId = idParam ? Number(idParam) : Number.NaN;
     this.productId = Number.isFinite(productId) ? productId : null;
     if (!this.productId) {
       await this.router.navigateByUrl('/tabs/menu');

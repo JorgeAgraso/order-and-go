@@ -24,9 +24,11 @@
           <ion-input type="password" formControlName="password"></ion-input>
         </ion-item>
 
-        <ion-text color="danger" *ngIf="loginError">
-          <p>{{ loginError }}</p>
-        </ion-text>
+        @if (loginError) {
+          <ion-text color="danger">
+            <p>{{ loginError }}</p>
+          </ion-text>
+        }
 
         <ion-button expand="block" type="submit">Entrar</ion-button>
 
@@ -43,6 +45,7 @@
     class="login-card"
     [disabled]="isSubmitting"
     (click)="submitDevLogin()"
+    (keydown.enter)="submitDevLogin()"
   >
     Dev Login
   </ion-button>

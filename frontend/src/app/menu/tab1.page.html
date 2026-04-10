@@ -1,93 +1,113 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>
-      Menú
-    </ion-title>
-
-    <ion-buttons slot="end" *ngIf="isCafeteria()">
-      <ion-button type="button" aria-label="Añadir producto" (click)="goToNewProduct()">
-        <ion-icon slot="icon-only" name="add" aria-hidden="true"></ion-icon>
-      </ion-button>
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
-
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
+@if (loading) {
+  <ion-content [fullscreen]="true">
+    <ion-spinner class="menu-loading-spinner" name="crescent"></ion-spinner>
+  </ion-content>
+} @else {
+  <ion-header [translucent]="true">
     <ion-toolbar>
-      <ion-title size="large">Menú</ion-title>
+      <ion-title>
+        Menú
+      </ion-title>
+
+      @if (cafeteria) {
+        <ion-buttons slot="end">
+          <ion-button type="button" aria-label="Añadir producto" (click)="goToNewProduct()" (keydown.enter)="goToNewProduct()">
+            <ion-icon slot="icon-only" name="add" aria-hidden="true"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+      }
     </ion-toolbar>
   </ion-header>
 
-  <div class="category-filters">
-    <button class="category-chip" [class.active]="activeCategory === null" (click)="setCategory(null)">
-      <ion-icon name="grid" aria-hidden="true"></ion-icon>
-      <span>Todo</span>
-    </button>
-    <button class="category-chip" *ngFor="let cat of categories"
-      [class.active]="activeCategory === cat.id" (click)="setCategory(cat.id)">
-      <ion-icon [name]="getCategoryIcon(cat.nombre)" aria-hidden="true"></ion-icon>
-      <span>{{ cat.nombre }}</span>
-    </button>
-  </div>
+  <ion-content [fullscreen]="true">
+    <ion-header collapse="condense">
+      <ion-toolbar>
+        <ion-title size="large">Menú</ion-title>
+      </ion-toolbar>
+    </ion-header>
 
-  <ion-grid>
-    <ion-row>
-      <ion-col size="6" *ngFor="let product of products">
-        <ion-card class="product-card" (click)="openDetails(product)">
-          <ion-img class="product-image" [src]="product.image" [alt]="product.name"></ion-img>
-          <ion-card-header class="product-card-header">
-            <ion-card-title class="product-title">{{ product.name }}</ion-card-title>
-            <ion-card-subtitle>{{ product.price }}</ion-card-subtitle>
-          </ion-card-header>
-          <ion-card-content class="add-product-content">
-            <ion-button
-              *ngIf="!isCafeteria()"
-              class="add-product-button"
-              aria-label="Pedir producto"
-              (click)="orderProductFromMenu($event, product)"
-            >
-              Pedir
-            </ion-button>
-            <ion-button
-              *ngIf="isCafeteria()"
-              class="add-product-button"
-              aria-label="Editar producto"
-              (click)="editProductFromMenu($event, product)"
-            >
-              Editar
-            </ion-button>
-          </ion-card-content>
-        </ion-card>
-      </ion-col>
-    </ion-row>
-  </ion-grid>
+    <div class="category-filters">
+      <button class="category-chip" [class.active]="activeCategory === null" (click)="setCategory(null)">
+        <ion-icon name="grid" aria-hidden="true"></ion-icon>
+        <span>Todo</span>
+      </button>
+      @for (cat of categories; track cat.id) {
+        <button class="category-chip" [class.active]="activeCategory === cat.id" (click)="setCategory(cat.id)">
+          <ion-icon [name]="cat.icon" aria-hidden="true"></ion-icon>
+          <span>{{ cat.nombre }}</span>
+        </button>
+      }
+    </div>
 
-</ion-content>
+    <ion-grid>
+      <ion-row>
+        @for (product of allProducts; track product.id) {
+          <ion-col size="6" [class.cat-hidden]="!isVisible(product)">
+            <ion-card class="product-card" (click)="openDetails(product)" (keydown.enter)="openDetails(product)">
+              <img class="product-image" [src]="product.image" [alt]="product.name" loading="eager">
 
-<ion-footer *ngIf="!isCafeteria() && totalAmount() > 0 && !isOrdersPopupClosed" class="orders-popup">
-  <ion-toolbar>
-    <ion-button
-      fill="clear"
-      class="orders-popup-close-button"
-      aria-label="Cerrar popup"
-      (click)="closeOrdersPopup()"
-    >
-      <ion-icon slot="icon-only" name="close" aria-hidden="true"></ion-icon>
-    </ion-button>
-    <ion-text class="orders-total-label">Total pedidos: {{ getTotalLabel() }}</ion-text>
-    <ion-select class="orders-time-select" [(ngModel)]="selectedOrderTime">
-      <ion-select-option value="12:15">Recreo mañana (12:15)</ion-select-option>
-      <ion-select-option value="17:15">Recreo tarde (17:15)</ion-select-option>
-    </ion-select>
-    <ion-list class="orders-list">
-      <ion-item *ngFor="let order of orderedProducts(); let index = index">
-        <ion-label>{{ order.name }} - {{ getOrderAmountLabel(order.amount) }}</ion-label>
-        <ion-button slot="end" size="small" (click)="removeOrder(index)">Quitar</ion-button>
-      </ion-item>
-    </ion-list>
-    <ion-button expand="block" class="orders-popup-button" (click)="goToOrders()">
-      Realizar pedido
-    </ion-button>
-  </ion-toolbar>
-</ion-footer>
+              <ion-card-header class="product-card-header">
+                <ion-card-title class="product-title">{{ product.name }}</ion-card-title>
+                <ion-card-subtitle>{{ product.price }}</ion-card-subtitle>
+              </ion-card-header>
+              <ion-card-content class="add-product-content">
+                @if (!cafeteria) {
+                  <ion-button
+                    class="add-product-button"
+                    aria-label="Pedir producto"
+                    (click)="orderProductFromMenu($event, product)"
+                    (keydown.enter)="orderProductFromMenu($event, product)"
+                  >
+                    Pedir
+                  </ion-button>
+                } @else {
+                  <ion-button
+                    class="add-product-button"
+                    aria-label="Editar producto"
+                    (click)="editProductFromMenu($event, product)"
+                    (keydown.enter)="editProductFromMenu($event, product)"
+                  >
+                    Editar
+                  </ion-button>
+                }
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        }
+      </ion-row>
+    </ion-grid>
+    <!-- ...rest of the template... -->
+  </ion-content>
+}
+
+@if (!cafeteria && totalAmount() > 0 && !isOrdersPopupClosed) {
+  <ion-footer class="orders-popup">
+    <ion-toolbar>
+      <ion-button
+        fill="clear"
+        class="orders-popup-close-button"
+        aria-label="Cerrar popup"
+        (click)="closeOrdersPopup()"
+        (keydown.enter)="closeOrdersPopup()"
+      >
+        <ion-icon slot="icon-only" name="close" aria-hidden="true"></ion-icon>
+      </ion-button>
+      <ion-text class="orders-total-label">Total pedidos: {{ getTotalLabel() }}</ion-text>
+      <ion-select class="orders-time-select" [(ngModel)]="selectedOrderTime">
+        <ion-select-option value="12:15">Recreo mañana (12:15)</ion-select-option>
+        <ion-select-option value="17:15">Recreo tarde (17:15)</ion-select-option>
+      </ion-select>
+      <ion-list class="orders-list">
+        @for (order of orderedProducts(); track $index) {
+          <ion-item>
+            <ion-label>{{ order.name }} - {{ getOrderAmountLabel(order.amount) }}</ion-label>
+            <ion-button slot="end" size="small" (click)="removeOrder($index)" (keydown.enter)="removeOrder($index)">Quitar</ion-button>
+          </ion-item>
+        }
+      </ion-list>
+      <ion-button expand="block" class="orders-popup-button" (click)="goToOrders()" (keydown.enter)="goToOrders()">
+        Realizar pedido
+      </ion-button>
+    </ion-toolbar>
+  </ion-footer>
+}

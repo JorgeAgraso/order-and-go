@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import { NgIf } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import {
@@ -22,7 +21,6 @@ import { AuthService } from '../services/auth.service';
 	templateUrl: 'login.page.html',
 	styleUrls: ['login.page.scss'],
 	imports: [
-		NgIf,
 		RouterLink,
 		ReactiveFormsModule,
 		IonHeader,
@@ -48,9 +46,9 @@ export class LoginPage {
 	});
 
 	constructor(
-		private formBuilder: FormBuilder,
-		private router: Router,
-		private authService: AuthService
+		private readonly formBuilder: FormBuilder,
+		private readonly router: Router,
+		private readonly authService: AuthService
 	) {}
 
 	async submitLogin() {

@@ -3,21 +3,22 @@ package com.cifpvillaaguimes.orderandgo.service;
 import com.cifpvillaaguimes.orderandgo.dto.CategoriaDTO;
 import com.cifpvillaaguimes.orderandgo.model.Categoria;
 import com.cifpvillaaguimes.orderandgo.repository.CategoriaRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.stream.Collectors;
+import jakarta.persistence.EntityNotFoundException;
 
 @Service
 public class CategoriaService {
 
-    @Autowired
-    private CategoriaRepository categoriaRepository;
+    private final CategoriaRepository categoriaRepository;
+
+    public CategoriaService(CategoriaRepository categoriaRepository) {
+        this.categoriaRepository = categoriaRepository;
+    }
 
     public CategoriaDTO crearCategoria(Categoria categoria) {
         if (categoriaRepository.existsByNombre(categoria.getNombre())) {
-            throw new RuntimeException("Ya existe una categoría con ese nombre");
+            throw new IllegalArgumentException("Ya existe una categoría con ese nombre");
         }
         Categoria nuevaCategoria = categoriaRepository.save(categoria);
         return convertToDTO(nuevaCategoria);
@@ -25,11 +26,11 @@ public class CategoriaService {
 
     public CategoriaDTO actualizarCategoria(Long id, Categoria categoria) {
         Categoria categoriaExistente = categoriaRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Categoría no encontrada"));
+            .orElseThrow(() -> new EntityNotFoundException("Categoría no encontrada"));
 
         if (!categoriaExistente.getNombre().equals(categoria.getNombre()) 
             && categoriaRepository.existsByNombre(categoria.getNombre())) {
-            throw new RuntimeException("Ya existe una categoría con ese nombre");
+            throw new IllegalArgumentException("Ya existe una categoría con ese nombre");
         }
 
         categoriaExistente.setNombre(categoria.getNombre());
@@ -42,7 +43,7 @@ public class CategoriaService {
 
     public void eliminarCategoria(Long id) {
         if (!categoriaRepository.existsById(id)) {
-            throw new RuntimeException("Categoría no encontrada");
+            throw new EntityNotFoundException("Categoría no encontrada");
         }
         categoriaRepository.deleteById(id);
     }

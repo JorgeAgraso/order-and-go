@@ -1,5 +1,4 @@
-import { Component } from '@angular/core';
-import { NgFor } from '@angular/common';
+import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
@@ -30,7 +29,6 @@ import { ProductService } from '../../services/product.service';
   styleUrls: ['./new-product.page.scss'],
   standalone: true,
   imports: [
-    NgFor,
     FormsModule,
     IonHeader,
     IonToolbar,
@@ -51,7 +49,7 @@ import { ProductService } from '../../services/product.service';
     IonButton,
   ],
 })
-export class NewProductPage {
+export class NewProductPage implements OnInit {
   name = '';
   description = '';
   price = '';
@@ -69,7 +67,11 @@ export class NewProductPage {
     private readonly productService: ProductService
   ) {}
 
-  async ionViewWillEnter() {
+  ngOnInit() {
+    this.loadCategories();
+  }
+
+  private async loadCategories() {
     if (!this.authService.isCafeteria()) {
       await this.router.navigateByUrl('/tabs/menu');
       return;

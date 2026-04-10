@@ -3,59 +3,77 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/tabs/orders"></ion-back-button>
     </ion-buttons>
-    <ion-title class="order-header-title" *ngIf="order">Pedido #{{ order.id }}</ion-title>
-    <ion-title class="order-header-title" *ngIf="!order">Detalle del pedido</ion-title>
+    @if (order) {
+      <ion-title class="order-header-title">Pedido #{{ order.id }}</ion-title>
+    } @else {
+      <ion-title class="order-header-title">Detalle del pedido</ion-title>
+    }
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-list *ngIf="order" class="details-product-list">
-    <ion-item *ngFor="let detalle of order.detalles">
-      <ion-label>
-        <h2>{{ detalle.producto?.nombre }}</h2>
-        <p>x{{ detalle.cantidad }} — {{ detalle.subtotal | number:'1.2-2' }} €</p>
-      </ion-label>
-    </ion-item>
-  </ion-list>
-
-  <ion-text *ngIf="!order" class="empty-order-text">
-    No se encontró el pedido
-  </ion-text>
+  @if (order) {
+    <ion-list class="details-product-list">
+      @for (detalle of order.detalles; track $index) {
+        <ion-item>
+          <ion-label>
+            <h2>{{ detalle.producto?.nombre }}</h2>
+            <p>x{{ detalle.cantidad }} — {{ detalle.subtotal | number:'1.2-2' }} €</p>
+          </ion-label>
+        </ion-item>
+      }
+    </ion-list>
+  } @else {
+    <ion-text class="empty-order-text">
+      No se encontró el pedido
+    </ion-text>
+  }
 </ion-content>
 
-<ion-footer *ngIf="order" class="details-footer">
-  <div class="details-summary-card">
-    <div class="summary-row" *ngIf="isCafeteria() && order.usuario">
-      <span class="summary-label">Cliente</span>
-      <span class="summary-value">{{ order.usuario.nombre }} {{ order.usuario.apellidos }}</span>
-    </div>
-    <div class="summary-row">
-      <span class="summary-label">Estado</span>
-      <ion-badge [color]="getStatusColor(order.estado)">{{ getStatusLabel(order.estado) }}</ion-badge>
-    </div>
-    <div class="summary-row" *ngIf="order.horaRecogida">
-      <span class="summary-label">Hora de recogida</span>
-      <span class="summary-value">{{ order.horaRecogida }}</span>
-    </div>
-    <div class="summary-row summary-total">
-      <span class="summary-label">Total</span>
-      <span class="summary-value summary-total-value">{{ order.total | number:'1.2-2' }} €</span>
-    </div>
+@if (order) {
+  <ion-footer class="details-footer">
+    <div class="details-summary-card">
+      @if (isCafeteria() && order.usuario) {
+        <div class="summary-row">
+          <span class="summary-label">Cliente</span>
+          <span class="summary-value">{{ order.usuario.nombre }} {{ order.usuario.apellidos }}</span>
+        </div>
+      }
+      <div class="summary-row">
+        <span class="summary-label">Estado</span>
+        <ion-badge [color]="getStatusColor(order.estado)">{{ getStatusLabel(order.estado) }}</ion-badge>
+      </div>
+      @if (order.horaRecogida) {
+        <div class="summary-row">
+          <span class="summary-label">Hora de recogida</span>
+          <span class="summary-value">{{ order.horaRecogida }}</span>
+        </div>
+      }
+      <div class="summary-row summary-total">
+        <span class="summary-label">Total</span>
+        <span class="summary-value summary-total-value">{{ order.total | number:'1.2-2' }} €</span>
+      </div>
 
-    <!-- Acciones cafetería -->
-    <div class="summary-actions" *ngIf="isCafeteria()">
-      <ion-button *ngIf="order.estado === 'PENDIENTE' || order.estado === 'EN_PREPARACION'"
-        expand="block" [color]="getAdvanceColor()" (click)="advanceOrder()" (keydown.enter)="advanceOrder()">
-        {{ getAdvanceLabel() }}
-      </ion-button>
-      <ion-button *ngIf="order.estado === 'LISTO'"
-        expand="block" color="success" (click)="deliverOrder()" (keydown.enter)="deliverOrder()">
-        Entregar
-      </ion-button>
-      <ion-button *ngIf="order.estado === 'PENDIENTE' || order.estado === 'EN_PREPARACION'"
-        expand="block" color="danger" (click)="cancelOrder()" (keydown.enter)="cancelOrder()">
-        Cancelar
-      </ion-button>
+      <!-- Acciones cafetería -->
+      @if (isCafeteria()) {
+        <div class="summary-actions">
+          @if (order.estado === 'PENDIENTE' || order.estado === 'EN_PREPARACION') {
+            <ion-button expand="block" [color]="getAdvanceColor()" (click)="advanceOrder()" (keydown.enter)="advanceOrder()">
+              {{ getAdvanceLabel() }}
+            </ion-button>
+          }
+          @if (order.estado === 'LISTO') {
+            <ion-button expand="block" color="success" (click)="deliverOrder()" (keydown.enter)="deliverOrder()">
+              Entregar
+            </ion-button>
+          }
+          @if (order.estado === 'PENDIENTE' || order.estado === 'EN_PREPARACION') {
+            <ion-button expand="block" color="danger" (click)="cancelOrder()" (keydown.enter)="cancelOrder()">
+              Cancelar
+            </ion-button>
+          }
+        </div>
+      }
     </div>
-  </div>
-</ion-footer>
+  </ion-footer>
+}
