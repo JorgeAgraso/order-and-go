@@ -26,6 +26,10 @@
       </ion-toolbar>
     </ion-header>
 
+    <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+      <ion-refresher-content></ion-refresher-content>
+    </ion-refresher>
+
     <div class="category-filters">
       <button class="category-chip" [class.active]="activeCategory === null" (click)="setCategory(null)">
         <ion-icon name="grid" aria-hidden="true"></ion-icon>
@@ -41,10 +45,10 @@
 
     <ion-grid>
       <ion-row>
-        @for (product of allProducts; track product.id) {
-          <ion-col size="6" [class.cat-hidden]="!isVisible(product)">
+        @for (product of visibleProducts; track product.id) {
+          <ion-col size="6">
             <ion-card class="product-card" (click)="openDetails(product)" (keydown.enter)="openDetails(product)">
-              <img class="product-image" [src]="product.image" [alt]="product.name" loading="eager">
+              <img class="product-image" [src]="product.image" [alt]="product.name" loading="lazy" decoding="async">
 
               <ion-card-header class="product-card-header">
                 <ion-card-title class="product-title">{{ product.name }}</ion-card-title>

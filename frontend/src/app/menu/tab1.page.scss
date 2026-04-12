@@ -4,22 +4,17 @@
 	margin: 40vh auto 0 auto;
 }
 
-// Force spinner SVG to be small regardless of encapsulation
-.menu-loading-spinner::ng-deep svg,
 .menu-loading-spinner svg {
-  width: auto !important;
-  height: auto !important;
+	width: 48px;
+	height: 48px;
 }
+
 ion-row {
 	align-items: stretch;
 }
 
 ion-col {
 	display: flex;
-}
-
-ion-col.cat-hidden {
-	display: none !important;
 }
 
 ion-content {

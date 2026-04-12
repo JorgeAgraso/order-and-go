@@ -6,6 +6,9 @@ import com.cifpvillaaguimes.orderandgo.repository.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 public class AuthService {
@@ -71,6 +74,49 @@ public class AuthService {
         Usuario usuario = usuarioRepository.findById(usuarioId)
             .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
+        return convertToDTO(usuario);
+    }
+
+    /**
+     * Lista todos los usuarios; solo el rol CAFETERIA puede consultar (panel de administración).
+     */
+    public List<UsuarioDTO> listUsuariosForCafeteria(Long solicitanteId) {
+        Usuario solicitante = usuarioRepository.findById(solicitanteId)
+            .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+        if (solicitante.getRol() != Usuario.Rol.CAFETERIA) {
+            throw new RuntimeException("No autorizado");
+        }
+        return usuarioRepository.findAllByOrderByApellidosAscNombreAsc().stream()
+            .map(this::convertToDTO)
+            .toList();
+    }
+
+    /**
+     * Cambia el rol de un usuario; solo CAFETERIA. No permite dejar sin ningún usuario activo con rol CAFETERIA.
+     */
+    @Transactional
+    public UsuarioDTO actualizarRolUsuario(Long solicitanteId, Long usuarioId, String rolStr) {
+        Usuario solicitante = usuarioRepository.findById(solicitanteId)
+            .orElseThrow(() -> new RuntimeException("Solicitante no encontrado"));
+        if (solicitante.getRol() != Usuario.Rol.CAFETERIA) {
+            throw new RuntimeException("No autorizado");
+        }
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+            .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+        Usuario.Rol nuevoRol;
+        try {
+            nuevoRol = Usuario.Rol.valueOf(rolStr.trim().toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new RuntimeException("Rol inválido");
+        }
+        if (usuario.getRol() == Usuario.Rol.CAFETERIA && nuevoRol != Usuario.Rol.CAFETERIA) {
+            long cafeteriaActivos = usuarioRepository.countByRolAndActivo(Usuario.Rol.CAFETERIA, true);
+            if (cafeteriaActivos <= 1) {
+                throw new RuntimeException("Debe existir al menos un usuario cafetería activo");
+            }
+        }
+        usuario.setRol(nuevoRol);
+        usuario = usuarioRepository.save(usuario);
         return convertToDTO(usuario);
     }
 

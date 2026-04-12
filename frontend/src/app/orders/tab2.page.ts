@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { Router } from '@angular/router';
 
@@ -57,6 +57,8 @@ import { OrderService } from '../services/order.service';
   ],
 })
 export class Tab2Page implements OnInit {
+  @ViewChild(IonContent) private content?: IonContent;
+
   allOrders: any[] = [];
   isLoading = false;
   activeFilter: 'PENDIENTE' | 'EN_PREPARACION' | 'LISTO' = 'PENDIENTE';
@@ -81,8 +83,10 @@ export class Tab2Page implements OnInit {
 
   // ionViewWillEnter removed to avoid reloading orders every time the tab is entered
 
-  async loadOrders() {
-    this.isLoading = true;
+  async loadOrders(fromRefresh = false) {
+    if (!fromRefresh) {
+      this.isLoading = true;
+    }
     try {
       if (this.isCafeteria()) {
         this.allOrders = await this.orderService.getPendingOrders();
@@ -93,7 +97,9 @@ export class Tab2Page implements OnInit {
       console.error('Error cargando pedidos:', error);
       this.allOrders = [];
     } finally {
-      this.isLoading = false;
+      if (!fromRefresh) {
+        this.isLoading = false;
+      }
     }
   }
 
@@ -124,9 +130,12 @@ export class Tab2Page implements OnInit {
     this.activeFilter = filter;
   }
 
-  async doRefresh(event: any) {
-    await this.loadOrders();
-    event.target.complete();
+  async doRefresh(event: CustomEvent) {
+    await this.loadOrders(true);
+    (event.target as HTMLIonRefresherElement).complete();
+    requestAnimationFrame(() => {
+      void this.content?.scrollToTop(0);
+    });
   }
 
   getStatusColor(estado: string): string {

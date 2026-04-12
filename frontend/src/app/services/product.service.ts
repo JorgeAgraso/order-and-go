@@ -12,8 +12,11 @@ export class ProductService {
   async getProducts(options?: { onlyAvailable?: boolean }): Promise<Product[]> {
     try {
       const data = await firstValueFrom(this.apiService.getProductos());
-      
-      return (data || []).map((product: any) => this.mapToProduct(product));
+      let list = (data || []).map((product: any) => this.mapToProduct(product));
+      if (options?.onlyAvailable) {
+        list = list.filter((p: Product) => p.available !== false);
+      }
+      return list;
     } catch (error) {
       console.error('Error al obtener productos:', error);
       throw new Error('Error al obtener productos');
@@ -28,17 +31,6 @@ export class ProductService {
     } catch (error) {
       console.error(`Error al obtener producto ${productId}:`, error);
       return null;
-    }
-  }
-
-  async searchProducts(nombre: string): Promise<Product[]> {
-    try {
-      const data = await firstValueFrom(this.apiService.buscarProductos(nombre));
-      
-      return (data || []).map((product: any) => this.mapToProduct(product));
-    } catch (error) {
-      console.error('Error al buscar productos:', error);
-      return [];
     }
   }
 

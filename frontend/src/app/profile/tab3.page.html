@@ -13,6 +13,10 @@
     </ion-toolbar>
   </ion-header>
 
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
   <ion-item class="profile-name-item" lines="none">
     <ion-label class="profile-name-label">{{ userFullName() }}</ion-label>
   </ion-item>

@@ -1,0 +1,86 @@
+.spinner-center-wrapper {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	width: 100%;
+	min-height: 70vh;
+}
+
+.admin-loading-spinner {
+	margin: 0;
+}
+
+.search-wrap {
+	padding: 8px 16px 4px;
+	max-width: 560px;
+	margin: 0 auto;
+}
+
+.admin-searchbar {
+	--background: var(--ion-card-background, #fff);
+	--border-radius: 12px;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+	padding: 0;
+}
+
+/* iOS: buscador más redondeado (estilo pill); Material Design se mantiene arriba */
+:host-context(html.ios) .admin-searchbar {
+	--border-radius: 22px;
+}
+
+.admin-cards {
+	padding: 8px 16px 24px;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	max-width: 560px;
+	margin: 0 auto;
+}
+
+.user-admin-card {
+	margin: 0;
+	--background: var(--ion-card-background, #fff);
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+	border-radius: 12px;
+}
+
+.user-card-title {
+	font-size: 1.05rem;
+	font-weight: 700;
+}
+
+.user-email {
+	display: block;
+	font-size: 0.9rem;
+	color: var(--ion-color-medium);
+	margin-bottom: 12px;
+}
+
+.role-select-wrap {
+	padding-top: 4px;
+}
+
+.role-select {
+	width: 100%;
+	--padding-start: 0;
+	--padding-end: 0;
+}
+
+.admin-empty-text,
+.admin-error-text {
+	display: block;
+	text-align: center;
+	padding: 24px 16px;
+	color: var(--ion-color-medium);
+}
+
+.admin-error-text {
+	color: var(--ion-color-danger);
+}
+
+@media (prefers-color-scheme: dark) {
+	.user-admin-card {
+		border: 1px solid rgba(255, 255, 255, 0.08);
+		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+	}
+}

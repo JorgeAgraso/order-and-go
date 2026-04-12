@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   IonHeader,
@@ -10,6 +10,8 @@ import {
   IonToggle,
   IonFooter,
   IonButton,
+  IonRefresher,
+  IonRefresherContent,
 } from '@ionic/angular/standalone';
 import { AuthService } from '../services/auth.service';
 
@@ -27,9 +29,13 @@ import { AuthService } from '../services/auth.service';
     IonToggle,
     IonFooter,
     IonButton,
+    IonRefresher,
+    IonRefresherContent,
   ],
 })
 export class Tab3Page {
+  @ViewChild(IonContent) private content?: IonContent;
+
   isDarkMode = false;
   userFullName = this.authService.userFullName;
 
@@ -52,5 +58,13 @@ export class Tab3Page {
   async logout() {
     await this.authService.logout();
     this.router.navigate(['/login'], { replaceUrl: true });
+  }
+
+  async doRefresh(ev: CustomEvent) {
+    await this.authService.refreshProfileFromServer();
+    (ev.target as HTMLIonRefresherElement).complete();
+    requestAnimationFrame(() => {
+      void this.content?.scrollToTop(0);
+    });
   }
 }

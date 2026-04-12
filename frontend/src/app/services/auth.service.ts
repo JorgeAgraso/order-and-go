@@ -112,4 +112,45 @@ export class AuthService {
   isCafeteria(): boolean {
     return (this.userRol() || '').trim().toUpperCase() === 'CAFETERIA';
   }
+
+  /** Sincroniza nombre, email y rol con el backend (p. ej. pull-to-refresh en perfil). */
+  async refreshProfileFromServer(): Promise<boolean> {
+    const id = this.apiService.getUserId();
+    if (!id) {
+      return false;
+    }
+    try {
+      const u = await firstValueFrom(this.apiService.getCurrentUser());
+      if (!u) {
+        return false;
+      }
+      const name =
+        u.nombreCompleto?.trim() ||
+        `${u.nombre ?? ''} ${u.apellidos ?? ''}`.trim();
+      this.userFullName.set(name);
+      this.userEmail.set(u.email ?? '');
+      this.userRol.set((u.rol ?? '').trim());
+      localStorage.setItem('userName', name);
+      if (u.email) {
+        localStorage.setItem('userEmail', u.email);
+      }
+      if (u.rol) {
+        localStorage.setItem('userRol', u.rol);
+      }
+      return true;
+    } catch (e) {
+      console.error('Error refrescando perfil:', e);
+      return false;
+    }
+  }
+
+  /** Tras cambiar rol desde el panel admin, mantener sesión coherente si afecta al usuario actual. */
+  applyRoleChangeForCurrentUser(userId: number, rol: string): void {
+    const currentId = this.apiService.getUserId();
+    if (currentId !== null && currentId === userId) {
+      const normalized = rol.trim().toUpperCase();
+      this.userRol.set(normalized);
+      localStorage.setItem('userRol', normalized);
+    }
+  }
 }

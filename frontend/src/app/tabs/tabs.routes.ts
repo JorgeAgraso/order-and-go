@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { TabsPage } from './tabs.page';
+import { cafeteriaGuard } from '../guards/cafeteria.guard';
 
 export const routes: Routes = [
   {
@@ -20,6 +21,12 @@ export const routes: Routes = [
         path: 'profile',
         loadComponent: () =>
           import('../profile/tab3.page').then((m) => m.Tab3Page),
+      },
+      {
+        path: 'admin',
+        canActivate: [cafeteriaGuard],
+        loadComponent: () =>
+          import('../admin/admin-users.page').then((m) => m.AdminUsersPage),
       },
       {
         path: '',

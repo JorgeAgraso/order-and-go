@@ -1,13 +1,17 @@
 package com.cifpvillaaguimes.orderandgo.controller;
 
 import com.cifpvillaaguimes.orderandgo.dto.CambiarEstadoPedidoDTO;
+import com.cifpvillaaguimes.orderandgo.dto.CambiarRolUsuarioDTO;
 import com.cifpvillaaguimes.orderandgo.dto.DashboardDTO;
 import com.cifpvillaaguimes.orderandgo.dto.EstadisticasDTO;
 import com.cifpvillaaguimes.orderandgo.dto.PedidoDTO;
 import com.cifpvillaaguimes.orderandgo.dto.ProductoDTO;
+import com.cifpvillaaguimes.orderandgo.dto.UsuarioDTO;
+import com.cifpvillaaguimes.orderandgo.service.AuthService;
 import com.cifpvillaaguimes.orderandgo.service.CafeteriaService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,6 +23,37 @@ public class CafeteriaController {
 
     @Autowired
     private CafeteriaService cafeteriaService;
+
+    @Autowired
+    private AuthService authService;
+
+    @GetMapping("/usuarios")
+    public ResponseEntity<List<UsuarioDTO>> listUsuarios(@RequestHeader("User-Id") Long userId) {
+        try {
+            return ResponseEntity.ok(authService.listUsuariosForCafeteria(userId));
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(403).build();
+        }
+    }
+
+    @PutMapping("/usuarios/{id}/rol")
+    public ResponseEntity<UsuarioDTO> actualizarRolUsuario(
+            @RequestHeader("User-Id") Long solicitanteId,
+            @PathVariable Long id,
+            @Valid @RequestBody CambiarRolUsuarioDTO dto) {
+        try {
+            return ResponseEntity.ok(authService.actualizarRolUsuario(solicitanteId, id, dto.getRol()));
+        } catch (RuntimeException e) {
+            String msg = e.getMessage();
+            if ("No autorizado".equals(msg) || "Solicitante no encontrado".equals(msg)) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+            }
+            if ("Usuario no encontrado".equals(msg)) {
+                return ResponseEntity.notFound().build();
+            }
+            return ResponseEntity.badRequest().build();
+        }
+    }
 
     @GetMapping("/pedidos/pendientes")
     public ResponseEntity<List<PedidoDTO>> getPedidosPendientes() {

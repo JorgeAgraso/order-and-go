@@ -53,10 +53,6 @@ export class ApiService {
     return this.http.get(`${this.apiUrl}/productos/${id}`);
   }
 
-  buscarProductos(nombre: string): Observable<any> {
-    return this.http.get(`${this.apiUrl}/productos/buscar?nombre=${nombre}`);
-  }
-
   crearProducto(producto: any): Observable<any> {
     return this.http.post(`${this.apiUrl}/productos`, producto);
   }
@@ -131,6 +127,25 @@ export class ApiService {
 
   getDashboard(): Observable<any> {
     return this.http.get(`${this.apiUrl}/cafeteria/dashboard`);
+  }
+
+  /** Lista de usuarios (solo rol CAFETERIA); requiere cabecera User-Id. */
+  getUsuariosCafeteria(): Observable<any> {
+    const headers = new HttpHeaders({
+      'User-Id': this.getUserId()?.toString() || '',
+    });
+    return this.http.get(`${this.apiUrl}/cafeteria/usuarios`, { headers });
+  }
+
+  actualizarRolUsuarioCafeteria(usuarioId: number, rol: string): Observable<any> {
+    const headers = new HttpHeaders({
+      'User-Id': this.getUserId()?.toString() || '',
+    });
+    return this.http.put(
+      `${this.apiUrl}/cafeteria/usuarios/${usuarioId}/rol`,
+      { rol },
+      { headers }
+    );
   }
 
   // ============================================

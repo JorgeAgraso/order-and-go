@@ -1,7 +1,8 @@
-import { Component, effect, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, effect, OnInit, ViewChild, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { NavigationEnd, Router } from '@angular/router';
-import { filter } from 'rxjs/operators';
+import { filter, pairwise } from 'rxjs/operators';
 import { addIcons } from 'ionicons';
 import { add, close, fastFood, cafe, pizza, bag, grid } from 'ionicons/icons';
 import {
@@ -27,6 +28,8 @@ import {
   IonIcon,
   IonButtons,
   IonSpinner,
+  IonRefresher,
+  IonRefresherContent,
 } from '@ionic/angular/standalone';
 import { OrderTotalService } from '../services/order-total.service';
 import { ProductService } from '../services/product.service';
@@ -64,10 +67,16 @@ import { Product } from '../products/models/product.model';
     IonButtons,
     // Add spinner
     IonSpinner,
+    IonRefresher,
+    IonRefresherContent,
   ],
 })
 export class Tab1Page implements OnInit {
+  @ViewChild(IonContent) private content?: IonContent;
+
   allProducts: MenuProduct[] = [];
+  /** Solo productos de la categoría activa (menos nodos DOM que ocultar con CSS). */
+  visibleProducts: MenuProduct[] = [];
   categories: Array<{ id: number; nombre: string; icon: string }> = [];
   activeCategory: number | null = null; // null = all
   cafeteria = false;
@@ -102,11 +111,17 @@ export class Tab1Page implements OnInit {
       }
     });
 
-    // Reload products when navigating back to this tab
+    // Recargar productos solo al volver de crear/editar producto (evita peticiones al cambiar de pestaña)
     this.router.events
       .pipe(
         filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-        filter((event) => event.urlAfterRedirects.startsWith('/tabs/menu'))
+        pairwise(),
+        filter(([prev, curr]) => {
+          const toMenu = curr.urlAfterRedirects.split('?')[0].startsWith('/tabs/menu');
+          const fromProducts = prev.urlAfterRedirects.includes('/products/');
+          return toMenu && fromProducts;
+        }),
+        takeUntilDestroyed()
       )
       .subscribe(() => {
         void this.loadProducts();
@@ -115,10 +130,30 @@ export class Tab1Page implements OnInit {
 
   ngOnInit() {
     this.cafeteria = this.authService.isCafeteria();
-    this.loading = true;
-    void this.loadCategories().then(() => this.loadProducts()).finally(() => {
-      this.loading = false;
+    void this.refreshMenuData(false);
+  }
+
+  private async refreshMenuData(fromRefresh: boolean) {
+    if (!fromRefresh) {
+      this.loading = true;
       this.cdr.markForCheck();
+    }
+    try {
+      await this.loadCategories();
+      await this.loadProducts();
+    } finally {
+      if (!fromRefresh) {
+        this.loading = false;
+      }
+      this.cdr.markForCheck();
+    }
+  }
+
+  async doRefresh(event: CustomEvent) {
+    await this.refreshMenuData(true);
+    (event.target as HTMLIonRefresherElement).complete();
+    requestAnimationFrame(() => {
+      void this.content?.scrollToTop(0);
     });
   }
 
@@ -141,21 +176,31 @@ export class Tab1Page implements OnInit {
         onlyAvailable: true,
       });
       this.allProducts = products.map((product) => this.mapProductToMenu(product));
+      this.updateVisibleProducts();
       this.cdr.markForCheck();
     } catch (error) {
       console.error(error);
       this.allProducts = [];
+      this.visibleProducts = [];
       this.cdr.markForCheck();
+    }
+  }
+
+  private updateVisibleProducts() {
+    if (this.activeCategory === null) {
+      this.visibleProducts = this.allProducts;
+    } else {
+      this.visibleProducts = this.allProducts.filter(
+        (p) => p.categoryId === this.activeCategory
+      );
     }
   }
 
   setCategory(categoryId: number | null) {
     if (this.activeCategory === categoryId) return;
     this.activeCategory = categoryId;
-  }
-
-  isVisible(product: MenuProduct): boolean {
-    return this.activeCategory === null || product.categoryId === this.activeCategory;
+    this.updateVisibleProducts();
+    this.cdr.markForCheck();
   }
 
   private mapProductToMenu(product: Product): MenuProduct {
